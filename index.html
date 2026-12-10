@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#120d0a" id="metaThemeColor" />
+  <title>Идеальная пенка</title>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬ ССЫЛКУ НА БАЗУ РЕКОРДОВ (FIREBASE) МЕЖДУ КАВЫЧЕК НИЖЕ:
+    const LEADERBOARD_URL = "https://perfect-foam-default-rtdb.europe-west1.firebasedatabase.app/";
+    // =========================================================================
+  </script>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --app-safe-top: 0px;
+      --app-safe-bottom: 0px;
+      --bg-outer: #120d0a;
+      --pill-bg: rgba(22, 15, 11, 0.88);
+      --pill-border: rgba(235, 190, 110, 0.30);
+      --pill-text: #fff8ea;
+      --accent: #f5b942;
+      --card-bg-1: #211610;
+      --card-bg-2: #120c09;
+      --card-border: rgba(235, 190, 110, 0.28);
+      --card-text: #fff7e8;
+      --card-sub: rgba(255, 240, 215, 0.78);
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --chip-border: rgba(255, 255, 255, 0.14);
+      --overlay-bg: rgba(10, 7, 5, 0.78);
+    }
+
+    body.theme-light {
+      --bg-outer: #e9dcc8;
+      --pill-bg: rgba(255, 250, 240, 0.92);
+      --pill-border: rgba(145, 98, 46, 0.30);
+      --pill-text: #2a1c11;
+      --accent: #d97706;
+      --card-bg-1: #fffbf4;
+      --card-bg-2: #f3e6d0;
+      --card-border: rgba(155, 106, 52, 0.28);
+      --card-text: #25180e;
+      --card-sub: rgba(54, 36, 20, 0.78);
+      --chip-bg: rgba(130, 82, 32, 0.09);
+      --chip-border: rgba(130, 82, 32, 0.22);
+      --overlay-bg: rgba(40, 26, 12, 0.56);
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-outer);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--pill-text);
+      touch-action: none;
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      overflow: hidden;
+      overscroll-behavior: none;
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.5);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: max(10px, calc(var(--app-safe-top) + 6px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 6px), env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-text);
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .score-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-size: 17px;
+    }
+
+    .sub-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      opacity: 0.94;
+    }
+
+    .drunk-pill {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 10px;
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    body.theme-light .drunk-pill {
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.4);
+    }
+    .drunk-pill.visible {
+      display: inline-flex;
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-btn.is-off {
+      opacity: 0.52;
+    }
+    .icon-btn.is-off::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 2.5px;
+      background: #ef4444;
+      border-radius: 2px;
+      transform: rotate(-45deg);
+    }
+
+    /* Active Drink Info Tag */
+    .drink-bar {
+      position: absolute;
+      top: max(62px, calc(var(--app-safe-top) + 58px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 58px), calc(env(safe-area-inset-top) + 52px));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    .drink-tag {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 14px;
+      border-radius: 16px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .drink-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--pill-text);
+    }
+
+    .drink-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--card-sub);
+    }
+
+    .abv-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 185, 66, 0.22);
+      color: var(--accent);
+    }
+    .abv-badge.zero {
+      background: rgba(34, 197, 94, 0.22);
+      color: #22c55e;
+    }
+    body.theme-light .abv-badge.zero {
+      color: #15803d;
+    }
+
+    /* Bottom Pour Button */
+    .controls {
+      position: absolute;
+      bottom: max(18px, calc(var(--app-safe-bottom) + 14px), env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 14;
+      pointer-events: auto;
+    }
+
+    .pour-btn {
+      width: 100%;
+      max-width: 344px;
+      height: 68px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 232, 165, 0.55);
+      background: linear-gradient(180deg, #f5b942 0%, #d97706 100%);
+      color: #1c1004;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, opacity 0.14s ease;
+      touch-action: none;
+    }
+    .pour-btn .btn-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+    .pour-btn.pressing {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 185, 66, 0.5);
+    }
+    .pour-btn.locked {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .pour-btn.drunk-mode {
+      background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%);
+      color: #fff8ee;
+      border-color: rgba(255, 215, 175, 0.55);
+    }
+
+    /* Overlay Modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: var(--overlay-bg);
+      z-index: 25;
+      transition: opacity 0.2s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 364px;
+      background: linear-gradient(180deg, var(--card-bg-1), var(--card-bg-2));
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px 18px;
+      text-align: center;
+      color: var(--card-text);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+    }
+
+    .card-emoji {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .card h1 {
+      font-size: 23px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: var(--card-sub);
+      margin-bottom: 14px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+    .mode-btn span.mode-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.74;
+    }
+    .mode-btn.active {
+      background: rgba(245, 185, 66, 0.22);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.24);
+    }
+    .mode-btn.hardcore-active {
+      background: rgba(234, 88, 12, 0.24);
+      border-color: #fb923c;
+      box-shadow: 0 0 12px rgba(234, 88, 12, 0.28);
+    }
+
+    .drinks-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 15px;
+    }
+    .drink-chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--card-text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--card-sub);
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-banner {
+      display: none;
+      margin-bottom: 13px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 185, 66, 0.16);
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .rank-banner.visible {
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #f5b942, #d97706);
+      color: #1c1004;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.36);
+      transition: transform 0.1s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .theme-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-ghost {
+      flex: 1;
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost.active {
+      background: rgba(245, 185, 66, 0.22);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Leaderboard Modal */
+    #lbOverlay {
+      z-index: 35;
+    }
+    .lb-card {
+      max-width: 374px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 15px;
+      text-align: left;
+    }
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .lb-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .lb-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .lb-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lb-tab {
+      padding: 8px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lb-tab.active {
+      background: rgba(245, 185, 66, 0.22);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .lb-status {
+      font-size: 12px;
+      color: var(--card-sub);
+      margin-bottom: 9px;
+      line-height: 1.35;
+    }
+    .lb-status.warn {
+      color: #f59e0b;
+    }
+    .lb-list {
+      flex: 1;
+      min-height: 140px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+      touch-action: pan-y;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      font-size: 14px;
+    }
+    .lb-row.top1 {
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.24), rgba(245, 185, 66, 0.06));
+      border-color: rgba(245, 185, 66, 0.5);
+    }
+    .lb-row.top2 {
+      background: linear-gradient(90deg, rgba(180, 195, 205, 0.2), rgba(180, 195, 205, 0.05));
+      border-color: rgba(180, 195, 205, 0.4);
+    }
+    .lb-row.top3 {
+      background: linear-gradient(90deg, rgba(235, 145, 105, 0.2), rgba(235, 145, 105, 0.05));
+      border-color: rgba(235, 145, 105, 0.4);
+    }
+    .lb-row.me {
+      border-color: #22c55e;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.45);
+    }
+    .lb-rank {
+      width: 28px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .lb-name {
+      flex: 1;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lb-score {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .lb-empty {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--card-sub);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .lb-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--chip-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .lb-me-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .lb-me-name {
+      font-weight: 800;
+      color: #22c55e;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 145px;
+    }
+    body.theme-light .lb-me-name {
+      color: #15803d;
+    }
+    .lb-edit-btn {
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--card-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-row">
+          <div class="pill">
+            <span>🍺</span>
+            <span class="score-num" id="scoreEl">0</span>
+          </div>
+          <div class="pill drunk-pill" id="drunkPill">🥴 <span id="promilleEl">0.0</span>‰</div>
+        </div>
+        <div class="pill sub-pill">Рекорд: <span id="hudBestEl">0</span></div>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="lbHudBtn" title="Таблица лидеров">🏆</button>
+        <button class="icon-btn" id="menuBtn" title="Меню">☰</button>
+        <button class="icon-btn" id="themeBtn" title="Сменить бар / тему">🌙</button>
+        <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+        <button class="icon-btn" id="vibroBtn" title="Вибрация">📳</button>
+      </div>
+    </div>
+
+    <!-- Active Drink Info -->
+    <div class="drink-bar">
+      <div class="drink-tag" id="drinkTag">
+        <div class="drink-name" id="drinkNameEl">Светлый Лагер</div>
+        <div class="drink-meta">
+          <span class="abv-badge" id="drinkAbvEl">4.8%</span>
+          <span id="drinkFoamEl">Пена: классика</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tap Button -->
+    <div class="controls">
+      <button class="pour-btn" id="btnPour">
+        <span id="btnPourLabel">🍺 ДЕРЖИ — НАЛИВАЙ</span>
+        <span class="btn-sub" id="btnPourSub">Отпусти заранее — пена дойдёт сама</span>
+      </button>
+    </div>
+
+    <!-- Start Screen -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <div class="card-emoji">🍺🫧</div>
+        <h1>Идеальная пенка</h1>
+        <p id="welcomeText">Зажми кнопку и отпусти вовремя, чтобы пенка встала ровно в зелёную зону, но не пошла через край.</p>
+
+        <div class="mode-row">
+          <button class="mode-btn active" id="modeClassicBtn">
+            <span>🍺 Классика</span>
+            <span class="mode-sub">Трезвый бармен</span>
+          </button>
+          <button class="mode-btn" id="modeDrunkBtn">
+            <span>🥴 В стельку</span>
+            <span class="mode-sub">Налил — выпил!</span>
+          </button>
+        </div>
+
+        <div class="drinks-preview">
+          <span class="drink-chip">🍺 Лагер</span>
+          <span class="drink-chip">🍻 0.0% Б/А</span>
+          <span class="drink-chip">🖤 Стаут</span>
+          <span class="drink-chip">🌾 Вайцен</span>
+          <span class="drink-chip">🍊 IPA</span>
+          <span class="drink-chip">🍒 Крик</span>
+          <span class="drink-chip">🍋 Радлер 0.0%</span>
+          <span class="drink-chip">🥖 Квас 0.0%</span>
+        </div>
+
+        <button class="btn-primary" id="startBtn">Встать за бар</button>
+        <button class="btn-secondary" id="lbStartBtn">🏆 Таблица лидеров</button>
+
+        <div class="theme-row">
+          <button class="btn-ghost active" id="pickDark">🌙 Ирландский паб</button>
+          <button class="btn-ghost" id="pickLight">☀️ Светлый бар</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div class="overlay hidden" id="overOverlay">
+      <div class="card">
+        <div class="card-emoji" id="overEmoji">🫧💦</div>
+        <h1 id="overTitle">Перелил!</h1>
+        <p id="overSubtitle">Пена пошла через край прямо на стойку.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Бокалов подряд</div>
+            <div class="stat-val" id="finalScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Твой рекорд</div>
+            <div class="stat-val" id="finalBest">0</div>
+          </div>
+        </div>
+
+        <div class="rank-banner" id="overRankBanner"></div>
+
+        <button class="btn-primary" id="restartBtn">Налить ещё раз</button>
+        <button class="btn-secondary" id="lbOverBtn">🏆 Таблица лидеров</button>
+        <div class="theme-row">
+          <button class="btn-ghost" id="backMenuBtn">Сменить режим / бар</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Leaderboard Modal -->
+    <div class="overlay hidden" id="lbOverlay">
+      <div class="card lb-card">
+        <div class="lb-header">
+          <div class="lb-title"><span>🏆</span><span>Таблица лидеров</span></div>
+          <div class="lb-actions">
+            <button class="lb-mini-btn" id="lbRefreshBtn" title="Обновить">🔄</button>
+            <button class="lb-mini-btn" id="lbCloseBtn" title="Закрыть">✕</button>
+          </div>
+        </div>
+
+        <div class="lb-tabs">
+          <button class="lb-tab active" id="lbTabClassic">🍺 Классика</button>
+          <button class="lb-tab" id="lbTabHardcore">🥴 В стельку</button>
+        </div>
+
+        <div class="lb-status" id="lbStatus">Загрузка рейтинга...</div>
+        <div class="lb-list" id="lbList"></div>
+
+        <div class="lb-footer">
+          <div class="lb-me-info">
+            <span id="lbMeRank">#—</span>
+            <span class="lb-me-name" id="lbMeName">Игрок</span>
+            <span class="lb-score" id="lbMeScore">0</span>
+          </div>
+          <button class="lb-edit-btn" id="lbEditNameBtn">✏️ Ник</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- Telegram WebApp Setup (Full-Screen iOS & Android) ---
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      let safeTopPx = 0;
+      let safeBottomPx = 0;
+
+      function syncTelegramColors(currentTheme) {
+        const isLight = currentTheme === 'light';
+        const topCol = isLight ? '#d8c3a5' : '#120d0a';
+        const botCol = isLight ? '#b08968' : '#1b110b';
+        document.body.classList.toggle('theme-light', isLight);
+        if (metaThemeColor) metaThemeColor.setAttribute('content', topCol);
+        if (!tg) return;
+        try {
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(topCol);
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(topCol);
+          if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(botCol);
+        } catch (_) {}
+      }
+
+      function applySafeInsets() {
+        let topInset = 0;
+        let botInset = 0;
+        if (tg) {
+          const sa = tg.safeAreaInset || {};
+          const csa = tg.contentSafeAreaInset || {};
+          topInset = (Number(sa.top) || 0) + (Number(csa.top) || 0);
+          botInset = (Number(sa.bottom) || 0) + (Number(csa.bottom) || 0);
+        }
+        safeTopPx = topInset;
+        safeBottomPx = botInset;
+        document.documentElement.style.setProperty('--app-safe-top', `${topInset}px`);
+        document.documentElement.style.setProperty('--app-safe-bottom', `${botInset}px`);
+      }
+
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.requestFullscreen === 'function') {
+            try { tg.requestFullscreen(); } catch (_) {}
+          }
+          if (typeof tg.disableVerticalSwipes === 'function') {
+            tg.disableVerticalSwipes();
+          }
+          applySafeInsets();
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user && user.first_name) {
+            document.getElementById('welcomeText').textContent =
+              `${user.first_name}, поймай идеальную пенку! А в режиме «В стельку» каждый налитый бокал сразу бьёт в голову.`;
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener('touchmove', (e) => {
+        if (!e.target.closest('.lb-list')) e.preventDefault();
+      }, { passive: false });
+
+      // --- Settings ---
+      let theme = localStorage.getItem('foam_theme') === 'light' ? 'light' : 'dark';
+      let soundOn = localStorage.getItem('foam_sound') !== '0';
+      let vibroOn = localStorage.getItem('foam_vibro') !== '0';
+      let gameMode = 'classic'; // 'classic' | 'hardcore' ("В стельку")
+      let lbActiveTab = 'classic';
+
+      const bestByMode = {
+        classic: Number(localStorage.getItem('foam_best_classic') || 0),
+        hardcore: Number(localStorage.getItem('foam_best_hardcore') || 0)
+      };
+
+      function saveLocalBest(mode, val) {
+        if (val > bestByMode[mode]) {
+          bestByMode[mode] = val;
+          localStorage.setItem(`foam_best_${mode}`, String(val));
+        }
+      }
+
+      // --- Haptics ---
+      function haptic(type = 'light') {
+        if (!vibroOn) return;
+        let usedTg = false;
+        if (tg && tg.HapticFeedback) {
+          try {
+            if (type === 'success' || type === 'error' || type === 'warning') {
+              tg.HapticFeedback.notificationOccurred(type);
+            } else if (type === 'selection') {
+              tg.HapticFeedback.selectionChanged();
+            } else {
+              tg.HapticFeedback.impactOccurred(type);
+            }
+            usedTg = true;
+          } catch (_) {}
+        }
+        if (!usedTg && navigator.vibrate) {
+          try {
+            const map = {
+              selection: 8,
+              light: 14,
+              medium: 24,
+              heavy: [28, 20, 36],
+              success: [18, 22, 32],
+              warning: [40, 30, 40],
+              error: [65, 35, 85]
+            };
+            navigator.vibrate(map[type] || 15);
+          } catch (_) {}
+        }
+      }
+
+      // --- Lightweight Web Audio Engine ---
+      let audioCtx = null;
+      let noiseBuffer = null;
+      let activePourAudio = null;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (audioCtx && !noiseBuffer) {
+          const len = audioCtx.sampleRate * 2;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            data[i] = (b0 + b1 + b2 + w * 0.18) * 0.65;
+          }
+        }
+        return audioCtx;
+      }
+
+      function playTapClick(open = true) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(open ? 320 : 240, now);
+        osc.frequency.exponentialRampToValueAtTime(open ? 140 : 90, now + 0.045);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      function startPourSound() {
+        const ac = ensureAudio();
+        if (!ac || !noiseBuffer) return;
+        stopPourSound();
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        src.loop = true;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.4;
+        filter.frequency.setValueAtTime(340, ac.currentTime);
+
+        const fizzFilter = ac.createBiquadFilter();
+        fizzFilter.type = 'highpass';
+        fizzFilter.frequency.setValueAtTime(3200, ac.currentTime);
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.001, ac.currentTime);
+        gain.gain.linearRampToValueAtTime(0.18, ac.currentTime + 0.08);
+
+        const fizzGain = ac.createGain();
+        fizzGain.gain.setValueAtTime(0.05, ac.currentTime);
+
+        src.connect(filter).connect(gain).connect(ac.destination);
+        src.connect(fizzFilter).connect(fizzGain).connect(ac.destination);
+        src.start();
+
+        activePourAudio = { src, filter, gain, fizzGain };
+      }
+
+      function updatePourSound(level01, wobble = 0) {
+        if (!activePourAudio || !audioCtx) return;
+        const freq = 320 + Math.pow(clamp(level01, 0, 1.1), 1.35) * 920 + wobble * 90;
+        activePourAudio.filter.frequency.setTargetAtTime(Math.max(180, freq), audioCtx.currentTime, 0.04);
+      }
+
+      function stopPourSound() {
+        const node = activePourAudio;
+        if (!node) return;
+        activePourAudio = null;
+        try {
+          if (audioCtx) {
+            const now = audioCtx.currentTime;
+            node.gain.gain.cancelScheduledValues(now);
+            node.gain.gain.setTargetAtTime(0.0001, now, 0.04);
+            node.fizzGain.gain.setTargetAtTime(0.0001, now, 0.07);
+            setTimeout(() => { try { node.src.stop(); } catch (_) {} }, 170);
+          } else {
+            node.src.stop();
+          }
+        } catch (_) {}
+      }
+
+      function playClink(isBullseye = false) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const freqs = isBullseye ? [1046.5, 1318.5, 1567.98, 2093] : [880, 1174.66, 1396.9];
+        for (let i = 0; i < freqs.length; i++) {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freqs[i], now + i * 0.045);
+          gain.gain.setValueAtTime(0.13, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34 + i * 0.045);
+          osc.connect(gain).connect(ac.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + 0.36 + i * 0.045);
+        }
+      }
+
+      function playGulpSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // Two brisk comedic "glug-glug" pitch sweeps
+        [0, 0.14].forEach((off, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(210 + i * 35, now + off);
+          osc.frequency.exponentialRampToValueAtTime(420 + i * 50, now + off + 0.07);
+          osc.frequency.exponentialRampToValueAtTime(160, now + off + 0.12);
+          gain.gain.setValueAtTime(0.15, now + off);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.13);
+          osc.connect(gain).connect(ac.destination);
+          osc.start(now + off);
+          osc.stop(now + off + 0.14);
+        });
+      }
+
+      function playFailSound(isOverflow) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        if (isOverflow && noiseBuffer) {
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer;
+          const flt = ac.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(750, now);
+          flt.frequency.exponentialRampToValueAtTime(180, now + 0.34);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.24, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          src.connect(flt).connect(g).connect(ac.destination);
+          src.start(now);
+          src.stop(now + 0.37);
+        }
+        const notes = [260, 210, 155];
+        for (let i = 0; i < notes.length; i++) {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(notes[i], now + i * 0.09);
+          g.gain.setValueAtTime(0.08, now + i * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22 + i * 0.09);
+          osc.connect(g).connect(ac.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + 0.24 + i * 0.09);
+        }
+      }
+
+      // --- Global Leaderboard (Firebase RTDB REST) ---
+      const LB_BASE = (LEADERBOARD_URL || '').trim().replace(/\/+$/, '').replace(/\/scores.*\.json$/i, '');
+      const LB_IS_CONSOLE_LINK = /console\.firebase\.google\.com/i.test(LB_BASE);
+      const LB_ENABLED = /^https:\/\/.+/i.test(LB_BASE) && !LB_IS_CONSOLE_LINK;
+
+      function initPlayerProfile() {
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        if (tgUser && tgUser.id) {
+          const full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
+          const fallback = tgUser.username ? `@${tgUser.username}` : `Бармен #${String(tgUser.id).slice(-4)}`;
+          const custom = localStorage.getItem('foam_custom_name') || '';
+          return { uid: `tg_${tgUser.id}`, name: (custom || full || fallback).slice(0, 24) };
+        }
+        let guestId = localStorage.getItem('foam_guest_id');
+        if (!guestId) {
+          guestId = 'guest_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('foam_guest_id', guestId);
+        }
+        const saved = localStorage.getItem('foam_custom_name') || `Бармен_${guestId.slice(-4).toUpperCase()}`;
+        return { uid: guestId, name: saved.slice(0, 24) };
+      }
+
+      const playerProfile = initPlayerProfile();
+      let lbLoading = false;
+
+      function lbNodeFor(mode) {
+        return mode === 'hardcore' ? 'scores_hardcore' : 'scores_classic';
+      }
+
+      async function fetchGlobalScores(mode) {
+        if (!LB_ENABLED) {
+          const loc = bestByMode[mode] || 0;
+          return {
+            mode: 'local',
+            entries: loc > 0 ? [{ uid: playerProfile.uid, name: playerProfile.name, score: loc }] : []
+          };
+        }
+        const node = lbNodeFor(mode);
+        let res = await fetch(`${LB_BASE}/${node}.json?orderBy="score"&limitToLast=50`, { cache: 'no-store' });
+        if (res.status === 400) {
+          res = await fetch(`${LB_BASE}/${node}.json`, { cache: 'no-store' });
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = [];
+        if (data && typeof data === 'object') {
+          for (const [uid, item] of Object.entries(data)) {
+            if (!item || typeof item.score !== 'number' || item.score <= 0) continue;
+            list.push({
+              uid,
+              name: String(item.name || 'Бармен').slice(0, 24),
+              score: Math.floor(item.score)
+            });
+          }
+        }
+        list.sort((a, b) => b.score - a.score);
+        return { mode: 'global', entries: list };
+      }
+
+      async function submitGlobalScore(mode, candidateScore, forceNameSync = false) {
+        const cleanScore = Math.floor(Number(candidateScore) || 0);
+        if (!LB_ENABLED || cleanScore <= 0) return null;
+        const node = lbNodeFor(mode);
+
+        let remoteScore = 0;
+        try {
+          const curRes = await fetch(`${LB_BASE}/${node}/${encodeURIComponent(playerProfile.uid)}.json`, { cache: 'no-store' });
+          if (curRes.ok) {
+            const curData = await curRes.json();
+            if (curData && typeof curData.score === 'number') {
+              remoteScore = Math.floor(curData.score);
+            }
+          }
+        } catch (_) {}
+
+        const targetScore = Math.max(cleanScore, remoteScore);
+        saveLocalBest(mode, targetScore);
+
+        if (targetScore > remoteScore || forceNameSync) {
+          const payload = {
+            name: playerProfile.name.slice(0, 24),
+            score: targetScore,
+            updatedAt: Date.now()
+          };
+          const putRes = await fetch(`${LB_BASE}/${node}/${encodeURIComponent(playerProfile.uid)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        }
+
+        const fetched = await fetchGlobalScores(mode);
+        const idx = fetched.entries.findIndex(e => e.uid === playerProfile.uid);
+        return idx >= 0 ? { rank: idx + 1, total: fetched.entries.length, best: targetScore } : null;
+      }
+
+      // --- 8 Drinks (Alcoholic & 0.0%, Distinct Density, Foam & Drunk Impact) ---
+      const DRINKS = [
+        {
+          id: 'lager',
+          name: 'Светлый Лагер',
+          abv: '4.8%',
+          abvNum: 4.8,
+          isZero: false,
+          foamTag: 'Пена: классика',
+          shape: 'pint',
+          liqTop: '#f5b82e',
+          liqBot: '#c9740c',
+          foamTop: '#fffdf7',
+          foamBot: '#f0e2c4',
+          streamCol: '#f7c143',
+          pourRate: 0.34,
+          foamRatio: 0.30,
+          foamInertia: 0.085,
+          settleTime: 0.56,
+          bubbleRate: 1.0
+        },
+        {
+          id: 'zero_pils',
+          name: 'Безалкогольное',
+          abv: '0.0%',
+          abvNum: 0,
+          isZero: true,
+          foamTag: 'Пена: лёгкая',
+          shape: 'pilsner',
+          liqTop: '#fde047',
+          liqBot: '#ca8a04',
+          foamTop: '#ffffff',
+          foamBot: '#f3f0e6',
+          streamCol: '#fde047',
+          pourRate: 0.39,
+          foamRatio: 0.24,
+          foamInertia: 0.065,
+          settleTime: 0.48,
+          bubbleRate: 1.4
+        },
+        {
+          id: 'stout',
+          name: 'Тёмный Стаут',
+          abv: '4.2%',
+          abvNum: 4.2,
+          isZero: false,
+          foamTag: 'Пена: густой крем',
+          shape: 'tulip_pint',
+          liqTop: '#2b1710',
+          liqBot: '#0d0705',
+          foamTop: '#f6ebd9',
+          foamBot: '#cbb08a',
+          streamCol: '#4a2b1c',
+          pourRate: 0.27,
+          foamRatio: 0.26,
+          foamInertia: 0.11,
+          settleTime: 0.72,
+          bubbleRate: 0.55
+        },
+        {
+          id: 'weizen',
+          name: 'Пшеничный Вайцен',
+          abv: '5.4%',
+          abvNum: 5.4,
+          isZero: false,
+          foamTag: 'Пена: ОГРОМНАЯ!',
+          shape: 'weizen',
+          liqTop: '#f59e0b',
+          liqBot: '#b45309',
+          foamTop: '#fffef9',
+          foamBot: '#ecd8b1',
+          streamCol: '#f59e0b',
+          pourRate: 0.32,
+          foamRatio: 0.52,
+          foamInertia: 0.165,
+          settleTime: 0.68,
+          bubbleRate: 1.3
+        },
+        {
+          id: 'ipa',
+          name: 'Крафтовый IPA',
+          abv: '6.8%',
+          abvNum: 6.8,
+          isZero: false,
+          foamTag: 'Пена: плотная',
+          shape: 'snifter',
+          liqTop: '#ea580c',
+          liqBot: '#9a3412',
+          foamTop: '#fff8ec',
+          foamBot: '#e7cba0',
+          streamCol: '#f97316',
+          pourRate: 0.35,
+          foamRatio: 0.34,
+          foamInertia: 0.10,
+          settleTime: 0.58,
+          bubbleRate: 1.05
+        },
+        {
+          id: 'kriek',
+          name: 'Вишнёвый Крик',
+          abv: '3.5%',
+          abvNum: 3.5,
+          isZero: false,
+          foamTag: 'Пена: розовая',
+          shape: 'chalice',
+          liqTop: '#e11d48',
+          liqBot: '#7f1d1d',
+          foamTop: '#ffe4ea',
+          foamBot: '#f9a8ba',
+          streamCol: '#f43f5e',
+          pourRate: 0.36,
+          foamRatio: 0.32,
+          foamInertia: 0.09,
+          settleTime: 0.55,
+          bubbleRate: 1.2
+        },
+        {
+          id: 'radler',
+          name: 'Радлер Лимон',
+          abv: '0.0%',
+          abvNum: 0,
+          isZero: true,
+          foamTag: 'Пена: почти нет',
+          shape: 'straight',
+          liqTop: '#fef08a',
+          liqBot: '#eab308',
+          foamTop: '#ffffff',
+          foamBot: '#fef9c3',
+          streamCol: '#fef08a',
+          pourRate: 0.43,
+          foamRatio: 0.11,
+          foamInertia: 0.028,
+          settleTime: 0.40,
+          bubbleRate: 1.45
+        },
+        {
+          id: 'kvass',
+          name: 'Бочковой Квас',
+          abv: '0.0%',
+          abvNum: 0,
+          isZero: true,
+          foamTag: 'Пена: бурная!',
+          shape: 'mug',
+          liqTop: '#78350f',
+          liqBot: '#331505',
+          foamTop: '#f5e1c0',
+          foamBot: '#c89b65',
+          streamCol: '#92400e',
+          pourRate: 0.34,
+          foamRatio: 0.46,
+          foamInertia: 0.155,
+          settleTime: 0.65,
+          bubbleRate: 1.65
+        }
+      ];
+
+      // --- Canvas & Offscreen Caches (CPU/Battery Optimization!) ---
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const wrap = document.getElementById('stage-wrap');
+
+      // Static bar background cache (rendered ONLY on resize or theme switch!)
+      const bgCache = document.createElement('canvas');
+      const bgCtx = bgCache.getContext('2d', { alpha: false });
+
+      // Drunk vignette overlay cache (rendered ONLY on resize!)
+      const vigCache = document.createElement('canvas');
+      const vigCtx = vigCache.getContext('2d');
+
+      let W = 400, H = 720, DPR = 1;
+      let counterY = 560;
+      let tapBarY = 170;
+
+      // Cached glass geometry & Path2D (rebuilt only on resize or new round)
+      let geom = { cx: 200, topY: 220, botY: 540, w: 150, h: 250 };
+      let cachedGlassPath = null;
+      let cachedGlassShape = '';
+      let cachedLiqGrad = null;
+      let cachedFoamGrad = null;
+
+      const bgBottles = Array.from({ length: 11 }, (_, i) => ({
+        xNorm: 0.07 + i * 0.086 + ((i * 37) % 10 - 5) * 0.003,
+        h: 46 + (i % 3) * 12,
+        w: 16 + (i % 2) * 5,
+        colDark: ['#3b5e2b', '#7c3f1c', '#6e1d2a', '#2d4a5a', '#8c5e1a'][i % 5],
+        colLight: ['#65a30d', '#d97706', '#be123c', '#0284c7', '#ca8a04'][i % 5]
+      }));
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function rebuildBgCache() {
+        // Extra bleed padding so camera sway in drunk mode never reveals black borders!
+        const bleed = 36;
+        const cw = W + bleed * 2;
+        const ch = H + bleed * 2;
+        bgCache.width = Math.floor(cw * DPR);
+        bgCache.height = Math.floor(ch * DPR);
+        bgCtx.setTransform(DPR, 0, 0, DPR, bleed * DPR, bleed * DPR);
+
+        const isLight = theme === 'light';
+
+        // Wall gradient
+        const wallGrad = bgCtx.createLinearGradient(0, -bleed, 0, counterY);
+        if (!isLight) {
+          wallGrad.addColorStop(0, '#120d0a');
+          wallGrad.addColorStop(0.45, '#1e1610');
+          wallGrad.addColorStop(1, '#2b1c12');
+        } else {
+          wallGrad.addColorStop(0, '#dfd0b8');
+          wallGrad.addColorStop(0.55, '#f2e8d5');
+          wallGrad.addColorStop(1, '#e4d1b3');
+        }
+        bgCtx.fillStyle = wallGrad;
+        bgCtx.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+        // Warm overhead pub lamp glow
+        const lampGlow = bgCtx.createRadialGradient(W * 0.5, tapBarY - 20, 15, W * 0.5, counterY * 0.55, W * 0.85);
+        if (!isLight) {
+          lampGlow.addColorStop(0, 'rgba(245, 178, 66, 0.22)');
+          lampGlow.addColorStop(0.5, 'rgba(205, 120, 35, 0.08)');
+          lampGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        } else {
+          lampGlow.addColorStop(0, 'rgba(255, 252, 235, 0.72)');
+          lampGlow.addColorStop(0.6, 'rgba(255, 238, 195, 0.22)');
+          lampGlow.addColorStop(1, 'rgba(255, 238, 195, 0)');
+        }
+        bgCtx.fillStyle = lampGlow;
+        bgCtx.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+        // Wainscot / Wood paneling
+        if (!isLight) {
+          bgCtx.fillStyle = 'rgba(16, 62, 42, 0.34)';
+          bgCtx.fillRect(-bleed, counterY - 120, cw, 120);
+          bgCtx.fillStyle = 'rgba(212, 165, 68, 0.24)';
+          bgCtx.fillRect(-bleed, counterY - 122, cw, 2);
+        } else {
+          bgCtx.strokeStyle = 'rgba(145, 102, 56, 0.12)';
+          bgCtx.lineWidth = 1.5;
+          for (let x = -bleed; x < W + bleed; x += 48) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(x, -bleed);
+            bgCtx.lineTo(x, counterY);
+            bgCtx.stroke();
+          }
+        }
+
+        // Back-bar bottles silhouette
+        const shelfY = counterY - 125;
+        bgCtx.save();
+        bgCtx.globalAlpha = isLight ? 0.26 : 0.32;
+        for (let i = 0; i < bgBottles.length; i++) {
+          const bt = bgBottles[i];
+          const bx = bt.xNorm * W;
+          bgCtx.fillStyle = isLight ? bt.colLight : bt.colDark;
+          bgCtx.beginPath();
+          bgCtx.roundRect(bx - bt.w * 0.5, shelfY - bt.h, bt.w, bt.h, [6, 6, 2, 2]);
+          bgCtx.fill();
+          bgCtx.fillRect(bx - bt.w * 0.22, shelfY - bt.h - 14, bt.w * 0.44, 15);
+        }
+        bgCtx.restore();
+
+        // Shelf plank
+        bgCtx.fillStyle = isLight ? '#c29c72' : '#332014';
+        bgCtx.fillRect(-bleed, shelfY, cw, 8);
+
+        // Wooden Bar Counter
+        const woodGrad = bgCtx.createLinearGradient(0, counterY, 0, H + bleed);
+        if (!isLight) {
+          woodGrad.addColorStop(0, '#5a3822');
+          woodGrad.addColorStop(0.12, '#3d2415');
+          woodGrad.addColorStop(1, '#1a0f09');
+        } else {
+          woodGrad.addColorStop(0, '#d2ab7e');
+          woodGrad.addColorStop(0.14, '#b88b5b');
+          woodGrad.addColorStop(1, '#8c6239');
+        }
+        bgCtx.fillStyle = woodGrad;
+        bgCtx.fillRect(-bleed, counterY, cw, H - counterY + bleed);
+
+        bgCtx.fillStyle = isLight ? 'rgba(255, 250, 235, 0.55)' : 'rgba(245, 195, 110, 0.28)';
+        bgCtx.fillRect(-bleed, counterY, cw, 3);
+
+        // Metallic drip tray
+        const trayW = W * 0.54;
+        const trayX = (W - trayW) * 0.5;
+        bgCtx.fillStyle = isLight ? '#94a3b8' : '#2c2b29';
+        bgCtx.beginPath();
+        bgCtx.roundRect(trayX, counterY - 5, trayW, 12, 5);
+        bgCtx.fill();
+        bgCtx.strokeStyle = isLight ? '#e2e8f0' : 'rgba(255, 220, 150, 0.25)';
+        bgCtx.lineWidth = 1.2;
+        bgCtx.stroke();
+      }
+
+      function rebuildVignetteCache() {
+        vigCache.width = Math.max(64, Math.floor(W * 0.5));
+        vigCache.height = Math.max(64, Math.floor(H * 0.5));
+        const vw = vigCache.width;
+        const vh = vigCache.height;
+        vigCtx.clearRect(0, 0, vw, vh);
+        const rad = Math.hypot(vw * 0.5, vh * 0.5);
+        const grad = vigCtx.createRadialGradient(vw * 0.5, vh * 0.48, rad * 0.28, vw * 0.5, vh * 0.48, rad);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        grad.addColorStop(0.62, 'rgba(42, 16, 48, 0.28)');
+        grad.addColorStop(1, 'rgba(18, 6, 22, 0.82)');
+        vigCtx.fillStyle = grad;
+        vigCtx.fillRect(0, 0, vw, vh);
+      }
+
+      function updateGlassGeometry() {
+        const availH = counterY - tapBarY;
+        const gH = clamp(availH * 0.62, 148, 290);
+        const gW = clamp(Math.min(W * 0.44, gH * 0.62), 118, 178);
+        const botY = counterY - 12;
+        const topY = botY - gH;
+        geom = { cx: W * 0.5, topY, botY, w: gW, h: gH };
+        cachedGlassShape = '';
+        if (glass) rebuildGlassCache(glass.drink);
+      }
+
+      function buildGlassPath(cx, topY, botY, w, h, shape) {
+        const halfTop = w * 0.5;
+        const p = new Path2D();
+        if (shape === 'weizen') {
+          const waistW = w * 0.34, botW = w * 0.38;
+          p.moveTo(cx - halfTop, topY);
+          p.bezierCurveTo(cx - halfTop * 0.92, topY + h * 0.35, cx - waistW, topY + h * 0.65, cx - botW, botY);
+          p.lineTo(cx + botW, botY);
+          p.bezierCurveTo(cx + waistW, topY + h * 0.65, cx + halfTop * 0.92, topY + h * 0.35, cx + halfTop, topY);
+          p.closePath();
+        } else if (shape === 'tulip_pint') {
+          const bulgeW = w * 0.54, botW = w * 0.37;
+          p.moveTo(cx - halfTop * 0.96, topY);
+          p.bezierCurveTo(cx - bulgeW, topY + h * 0.28, cx - botW * 1.15, topY + h * 0.68, cx - botW, botY);
+          p.lineTo(cx + botW, botY);
+          p.bezierCurveTo(cx + botW * 1.15, topY + h * 0.68, cx + bulgeW, topY + h * 0.28, cx + halfTop * 0.96, topY);
+          p.closePath();
+        } else if (shape === 'pilsner') {
+          const botW = w * 0.33;
+          p.moveTo(cx - halfTop * 0.94, topY);
+          p.lineTo(cx - botW, botY);
+          p.lineTo(cx + botW, botY);
+          p.lineTo(cx + halfTop * 0.94, topY);
+          p.closePath();
+        } else if (shape === 'snifter' || shape === 'chalice') {
+          const bellyW = w * 0.56, botW = w * 0.36;
+          p.moveTo(cx - halfTop * 0.88, topY);
+          p.bezierCurveTo(cx - bellyW, topY + h * 0.45, cx - bellyW * 0.82, topY + h * 0.82, cx - botW, botY);
+          p.lineTo(cx + botW, botY);
+          p.bezierCurveTo(cx + bellyW * 0.82, topY + h * 0.82, cx + bellyW, topY + h * 0.45, cx + halfTop * 0.88, topY);
+          p.closePath();
+        } else if (shape === 'mug') {
+          const mw = w * 0.46;
+          p.roundRect(cx - mw, topY, mw * 2, h, [4, 4, 12, 12]);
+        } else if (shape === 'straight') {
+          const sw = w * 0.43;
+          p.roundRect(cx - sw, topY, sw * 2, h, [3, 3, 10, 10]);
+        } else {
+          const botW = w * 0.39;
+          p.moveTo(cx - halfTop, topY);
+          p.lineTo(cx - botW, botY);
+          p.lineTo(cx + botW, botY);
+          p.lineTo(cx + halfTop, topY);
+          p.closePath();
+        }
+        return p;
+      }
+
+      function rebuildGlassCache(drink) {
+        // Local coordinates centered at (0, 0) so we can cheaply translate for slide / double-vision!
+        cachedGlassPath = buildGlassPath(0, geom.topY, geom.botY, geom.w, geom.h, drink.shape);
+        cachedGlassShape = drink.shape;
+        const innerBotY = geom.botY - 8;
+        cachedLiqGrad = ctx.createLinearGradient(0, geom.topY, 0, innerBotY);
+        cachedLiqGrad.addColorStop(0, drink.liqTop);
+        cachedLiqGrad.addColorStop(1, drink.liqBot);
+        cachedFoamGrad = ctx.createLinearGradient(0, geom.topY, 0, geom.topY + geom.h * 0.5);
+        cachedFoamGrad.addColorStop(0, drink.foamTop);
+        cachedFoamGrad.addColorStop(1, drink.foamBot);
+      }
+
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        W = Math.max(280, Math.floor(rect.width));
+        H = Math.max(460, Math.floor(rect.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        const bottomReserve = Math.max(106, safeBottomPx + 98);
+        counterY = H - bottomReserve;
+        tapBarY = Math.max(122, safeTopPx + 114);
+
+        rebuildBgCache();
+        rebuildVignetteCache();
+        updateGlassGeometry();
+        render();
+      }
+
+      // --- Game State ---
+      let running = false;
+      let rafId = null;
+      let roundIndex = 0;
+      let score = 0;
+      let time = 0;
+      let shakeTime = 0;
+      let roundPhase = 'idle'; // 'idle' | 'slideIn' | 'active' | 'drinking' | 'celebrate' | 'fail'
+      let phaseTimer = 0;
+      let slideOffset = 0;
+
+      // "В стельку" intoxication state (0.0 -> 4.0+ promille)
+      let promille = 0;
+      let drunkVis = 0; // smoothly interpolated visual intensity (0..1)
+      let drinkLift = 0; // 0..1 glass tilt-up animation while "drinking"
+
+      let glass = null;
+      const particles = [];
+      const floatTexts = [];
+
+      // --- UI Refs ---
+      const scoreEl = document.getElementById('scoreEl');
+      const hudBestEl = document.getElementById('hudBestEl');
+      const drunkPill = document.getElementById('drunkPill');
+      const promilleEl = document.getElementById('promilleEl');
+      const drinkNameEl = document.getElementById('drinkNameEl');
+      const drinkAbvEl = document.getElementById('drinkAbvEl');
+      const drinkFoamEl = document.getElementById('drinkFoamEl');
+
+      const btnPour = document.getElementById('btnPour');
+      const btnPourLabel = document.getElementById('btnPourLabel');
+      const btnPourSub = document.getElementById('btnPourSub');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const overOverlay = document.getElementById('overOverlay');
+      const overEmoji = document.getElementById('overEmoji');
+      const overTitle = document.getElementById('overTitle');
+      const overSubtitle = document.getElementById('overSubtitle');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalBestEl = document.getElementById('finalBest');
+      const overRankBanner = document.getElementById('overRankBanner');
+
+      const modeClassicBtn = document.getElementById('modeClassicBtn');
+      const modeDrunkBtn = document.getElementById('modeDrunkBtn');
+      const pickDark = document.getElementById('pickDark');
+      const pickLight = document.getElementById('pickLight');
+      const themeBtn = document.getElementById('themeBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const vibroBtn = document.getElementById('vibroBtn');
+      const menuBtn = document.getElementById('menuBtn');
+
+      const lbOverlay = document.getElementById('lbOverlay');
+      const lbTabClassic = document.getElementById('lbTabClassic');
+      const lbTabHardcore = document.getElementById('lbTabHardcore');
+      const lbStatus = document.getElementById('lbStatus');
+      const lbList = document.getElementById('lbList');
+      const lbMeRank = document.getElementById('lbMeRank');
+      const lbMeName = document.getElementById('lbMeName');
+      const lbMeScore = document.getElementById('lbMeScore');
+
+      // --- Glass Creation ---
+      function pickDrink(prevId) {
+        if (roundIndex === 0) {
+          // In "В стельку" always start with alcoholic beer so drunk effects kick in immediately on round 2!
+          return gameMode === 'hardcore' ? DRINKS[0] : DRINKS[Math.random() < 0.7 ? 0 : 1];
+        }
+        // In "В стельку" mode, 0.0% drinks appear slightly rarer (~22%) as a brief breather
+        let pool = DRINKS.filter(d => d.id !== prevId);
+        if (gameMode === 'hardcore') {
+          const wantZero = promille >= 1.0 && Math.random() < 0.22;
+          const filtered = pool.filter(d => d.isZero === wantZero);
+          if (filtered.length) pool = filtered;
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function createGlass(drink) {
+        const diff = Math.min(1, roundIndex / 16);
+        const speedMult = 1 + roundIndex * 0.085;
+        const zoneWidth = clamp(0.175 - diff * 0.065, 0.105, 0.175);
+        const zoneMax = roundIndex === 0 ? 0.99 : clamp(0.90 + Math.random() * 0.10, 0.90, 1.00);
+        const zoneMin = clamp(zoneMax - zoneWidth, 0.72, 0.91);
+
+        rebuildGlassCache(drink);
+
+        return {
+          drink,
+          speedMult,
+          liquid: 0,
+          foam: 0,
+          inertiaLeft: 0,
+          inertiaTotal: 0,
+          pouring: false,
+          released: false,
+          settleTimer: 0,
+          status: 'ready', // 'ready' | 'pouring' | 'settling' | 'ok' | 'bullseye' | 'overflow' | 'underfill'
+          zoneMin,
+          zoneMax,
+          tapAngle: 0,
+          overflowAmt: 0,
+          drips: [],
+          surgePhase: Math.random() * Math.PI * 2,
+          bubbles: Array.from({ length: 14 }, () => ({
+            x: (Math.random() - 0.5) * 0.7,
+            y: Math.random(),
+            r: 1.5 + Math.random() * 2.2,
+            spd: 0.26 + Math.random() * 0.48
+          })),
+          vibroTickAccum: 0
+        };
+      }
+
+      function setupRound() {
+        stopPourSound();
+        const prevId = glass ? glass.drink.id : null;
+        glass = createGlass(pickDrink(prevId));
+        drinkLift = 0;
+
+        drinkNameEl.textContent = glass.drink.name;
+        drinkAbvEl.textContent = glass.drink.abv;
+        drinkAbvEl.classList.toggle('zero', glass.drink.isZero);
+        drinkFoamEl.textContent = (gameMode === 'hardcore' && glass.drink.isZero)
+          ? 'Передышка 0.0% (-0.2‰)'
+          : glass.drink.foamTag;
+
+        btnPour.classList.toggle('drunk-mode', gameMode === 'hardcore');
+        if (gameMode === 'hardcore') {
+          btnPourLabel.textContent = promille >= 1.6 ? '🥴 ДЕРЖИ КРАН!' : '🍺 ДЕРЖИ — НАЛИВАЙ';
+          btnPourSub.textContent = promille >= 0.5
+            ? 'Поток плавает — держи фокус!'
+            : 'Налил — выпил. Дальше будет сложнее';
+        } else {
+          btnPourLabel.textContent = '🍺 ДЕРЖИ — НАЛИВАЙ';
+          btnPourSub.textContent = 'Отпусти заранее — пена дойдёт сама';
+        }
+
+        syncButtonVisual();
+        roundPhase = 'slideIn';
+        phaseTimer = 0.26;
+        slideOffset = W * 0.82;
+      }
+
+      function syncButtonVisual() {
+        if (!glass) return;
+        btnPour.classList.toggle('pressing', glass.pouring);
+        btnPour.classList.toggle('locked', glass.released || roundPhase === 'drinking' || roundPhase === 'fail' || roundPhase === 'celebrate');
+      }
+
+      function updateHud() {
+        scoreEl.textContent = score;
+        hudBestEl.textContent = bestByMode[gameMode];
+        const isDrunk = gameMode === 'hardcore';
+        drunkPill.classList.toggle('visible', isDrunk);
+        if (isDrunk) {
+          promilleEl.textContent = promille.toFixed(1);
+        }
+      }
+
+      // --- Effects ---
+      function addFloatText(x, y, text, color = '#ffe082', size = 22) {
+        floatTexts.push({ x, y, text, color, size, life: 1.0, maxLife: 1.0 });
+      }
+
+      function spawnSparkles(x, y, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 65 + Math.random() * 185;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            r: 2.5 + Math.random() * 3.8,
+            life: 0.52 + Math.random() * 0.38,
+            maxLife: 0.9,
+            color
+          });
+        }
+      }
+
+      function spawnSpillDrops(x, y, foamCol, count = 18) {
+        for (let i = 0; i < count; i++) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          particles.push({
+            x: x + side * (24 + Math.random() * 20),
+            y: y + Math.random() * 8,
+            vx: side * (35 + Math.random() * 90),
+            vy: -28 - Math.random() * 75,
+            r: 3 + Math.random() * 4.8,
+            life: 0.6 + Math.random() * 0.4,
+            maxLife: 1.0,
+            color: foamCol
+          });
+        }
+      }
+
+      // --- Input Handling (Button + Whole Canvas + Spacebar) ---
+      let activePointerId = null;
+
+      function beginPour() {
+        if (!running || !glass || (roundPhase !== 'active' && roundPhase !== 'slideIn')) return;
+        if (glass.released || glass.pouring) return;
+
+        if (roundPhase === 'slideIn') {
+          roundPhase = 'active';
+          slideOffset = 0;
+        }
+
+        ensureAudio();
+        glass.pouring = true;
+        glass.status = 'pouring';
+        playTapClick(true);
+        startPourSound();
+        haptic('light');
+        syncButtonVisual();
+      }
+
+      function releasePour() {
+        if (!glass || !glass.pouring) return;
+        glass.pouring = false;
+        stopPourSound();
+        playTapClick(false);
+
+        if (glass.liquid + glass.foam < 0.06) {
+          glass.status = 'ready';
+          syncButtonVisual();
+          return;
+        }
+
+        glass.released = true;
+        glass.status = 'settling';
+        glass.settleTimer = glass.drink.settleTime;
+        const fillFactor = clamp((glass.liquid + glass.foam) / 0.85, 0.35, 1.15);
+        // Slightly more unpredictable foam surge when heavily drunk
+        const drunkFoamBoost = gameMode === 'hardcore' ? (1 + drunkVis * 0.16) : 1;
+        glass.inertiaTotal = glass.drink.foamInertia * fillFactor * (1 + Math.min(0.32, roundIndex * 0.024)) * drunkFoamBoost;
+        glass.inertiaLeft = glass.inertiaTotal;
+
+        haptic('medium');
+        syncButtonVisual();
+      }
+
+      function attachPourEvents(el) {
+        el.addEventListener('pointerdown', (e) => {
+          if (!running || activePointerId !== null) return;
+          e.preventDefault();
+          activePointerId = e.pointerId;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          beginPour();
+        });
+        const onUp = (e) => {
+          if (e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          releasePour();
+        };
+        el.addEventListener('pointerup', onUp);
+        el.addEventListener('pointercancel', onUp);
+      }
+
+      attachPourEvents(btnPour);
+      attachPourEvents(canvas);
+
+      let spaceDown = false;
+      window.addEventListener('keydown', (e) => {
+        if (!running || e.repeat || spaceDown) return;
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          spaceDown = true;
+          beginPour();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (!spaceDown) return;
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          spaceDown = false;
+          releasePour();
+        }
+      });
+
+      // --- Round Outcomes ---
+      function triggerFail(reason) {
+        if (roundPhase === 'fail') return;
+        roundPhase = 'fail';
+        phaseTimer = 0.92;
+        stopPourSound();
+        if (glass) glass.pouring = false;
+        syncButtonVisual();
+
+        const isOverflow = reason === 'overflow';
+        shakeTime = isOverflow ? 0.28 : 0.16;
+        playFailSound(isOverflow);
+        haptic('error');
+
+        if (isOverflow) {
+          spawnSpillDrops(geom.cx, geom.topY, glass.drink.foamTop, 20);
+          addFloatText(geom.cx, geom.topY - 22, 'ПЕРЕЛИВ! 💦', '#ff6b6b', 24);
+        } else {
+          addFloatText(geom.cx, geom.topY + 40, 'МАЛО! 😤', '#ffab91', 24);
+        }
+
+        overOverlay.dataset.failReason = reason;
+      }
+
+      function showGameOverScreen() {
+        running = false;
+        stopLoop();
+        const reason = overOverlay.dataset.failReason || 'overflow';
+        const prevBest = bestByMode[gameMode];
+        const isRecord = score > prevBest && score > 0;
+        saveLocalBest(gameMode, score);
+        updateHud();
+
+        if (gameMode === 'hardcore' && promille >= 1.5) {
+          overEmoji.textContent = reason === 'overflow' ? '🥴💦' : '🥴🍺';
+          overTitle.textContent = reason === 'overflow' ? 'Руки дрогнули!' : 'Глаза подвели!';
+          overSubtitle.textContent = isRecord
+            ? `Новый рекорд на ${promille.toFixed(1)}‰! Мощная выдержка.`
+            : `Сдался на ${promille.toFixed(1)}‰ — попробуй перепить свой рекорд!`;
+        } else if (reason === 'overflow') {
+          overEmoji.textContent = '🫧💦';
+          overTitle.textContent = 'Через край!';
+          overSubtitle.textContent = isRecord
+            ? 'Зато ты побил свой личный рекорд!'
+            : 'Пена оказалась хитрее — отпускай кран чуть раньше.';
+        } else {
+          overEmoji.textContent = '😒🍺';
+          overTitle.textContent = 'Недолил!';
+          overSubtitle.textContent = 'Пенка не дотянула до зелёной линии.';
+        }
+
+        finalScoreEl.textContent = score;
+        finalBestEl.textContent = bestByMode[gameMode];
+
+        if (LB_ENABLED && (score > 0 || bestByMode[gameMode] > 0)) {
+          overRankBanner.textContent = '🌍 Отправляем рекорд в общую таблицу...';
+          overRankBanner.classList.add('visible');
+          submitGlobalScore(gameMode, Math.max(score, bestByMode[gameMode]), false)
+            .then((info) => {
+              if (info) {
+                overRankBanner.textContent = `🌍 Твоё место: #${info.rank} из ${info.total}`;
+                finalBestEl.textContent = info.best;
+                updateHud();
+              } else {
+                overRankBanner.classList.remove('visible');
+              }
+            })
+            .catch(() => {
+              overRankBanner.textContent = '⚠️ Не удалось синхронизировать рейтинг';
+            });
+        } else {
+          overRankBanner.classList.remove('visible');
+        }
+
+        overOverlay.classList.remove('hidden');
+      }
+
+      function onGlassSuccess(isBullseye) {
+        score += 1;
+        saveLocalBest(gameMode, score);
+        updateHud();
+
+        playClink(isBullseye);
+        haptic(isBullseye ? 'heavy' : 'success');
+        spawnSparkles(geom.cx, geom.topY + 12, isBullseye ? '#fde047' : '#4ade80', isBullseye ? 20 : 13);
+        addFloatText(
+          geom.cx,
+          geom.topY - 12,
+          isBullseye ? 'ЮВЕЛИРНО! ✨' : 'ИДЕАЛЬНО! +1',
+          isBullseye ? '#fde047' : '#86efac',
+          isBullseye ? 22 : 20
+        );
+
+        if (gameMode === 'hardcore') {
+          // Drink the poured glass!
+          roundPhase = 'drinking';
+          phaseTimer = 0.68;
+          setTimeout(() => {
+            if (running && roundPhase === 'drinking') playGulpSound();
+          }, 140);
+        } else {
+          roundPhase = 'celebrate';
+          phaseTimer = 0.58;
+        }
+        syncButtonVisual();
+      }
+
+      // --- RAF Loop Management (Zero CPU Usage When Idle/Backgrounded!) ---
+      let lastTs = 0;
+
+      function startLoop() {
+        if (rafId !== null) return;
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function loop(ts) {
+        if (document.hidden || !running) {
+          rafId = null;
+          return;
+        }
+        const dt = Math.min(0.04, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        if (running) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopPourSound();
+          stopLoop();
+        } else if (running) {
+          startLoop();
+        }
+      });
+
+      // --- Start / Mode / Theme Controls ---
+      function startGame() {
+        ensureAudio();
+        score = 0;
+        roundIndex = 0;
+        promille = 0;
+        drunkVis = 0;
+        drinkLift = 0;
+        shakeTime = 0;
+        particles.length = 0;
+        floatTexts.length = 0;
+        activePointerId = null;
+        running = true;
+
+        updateHud();
+        startOverlay.classList.add('hidden');
+        overOverlay.classList.add('hidden');
+        overRankBanner.classList.remove('visible');
+        setupRound();
+        startLoop();
+        haptic('light');
+      }
+
+      function setMode(m) {
+        gameMode = m;
+        modeClassicBtn.classList.toggle('active', m === 'classic');
+        modeDrunkBtn.classList.toggle('hardcore-active', m === 'hardcore');
+        updateHud();
+      }
+
+      function setTheme(next) {
+        theme = next;
+        localStorage.setItem('foam_theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+        pickDark.classList.toggle('active', theme === 'dark');
+        pickLight.classList.toggle('active', theme === 'light');
+        syncTelegramColors(theme);
+        if (W > 0 && H > 0) {
+          rebuildBgCache();
+          render();
+        }
+      }
+
+      function syncToggleIcons() {
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+        soundBtn.classList.toggle('is-off', !soundOn);
+        vibroBtn.textContent = '📳';
+        vibroBtn.classList.toggle('is-off', !vibroOn);
+      }
+
+      modeClassicBtn.addEventListener('click', () => { setMode('classic'); haptic('selection'); });
+      modeDrunkBtn.addEventListener('click', () => { setMode('hardcore'); haptic('selection'); });
+      pickDark.addEventListener('click', () => { setTheme('dark'); haptic('selection'); });
+      pickLight.addEventListener('click', () => { setTheme('light'); haptic('selection'); });
+      themeBtn.addEventListener('click', () => { setTheme(theme === 'dark' ? 'light' : 'dark'); haptic('light'); });
+
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        localStorage.setItem('foam_sound', soundOn ? '1' : '0');
+        if (!soundOn) stopPourSound();
+        syncToggleIcons();
+        if (soundOn) { ensureAudio(); playTapClick(true); }
+        haptic('selection');
+      });
+
+      vibroBtn.addEventListener('click', () => {
+        vibroOn = !vibroOn;
+        localStorage.setItem('foam_vibro', vibroOn ? '1' : '0');
+        syncToggleIcons();
+        if (vibroOn) haptic('medium');
+      });
+
+      menuBtn.addEventListener('click', () => {
+        running = false;
+        stopPourSound();
+        stopLoop();
+        overOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        haptic('light');
+      });
+
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('restartBtn').addEventListener('click', startGame);
+      document.getElementById('backMenuBtn').addEventListener('click', () => {
+        overOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        haptic('light');
+      });
+
+      // --- Leaderboard UI ---
+      let lbPausedRunning = false;
+
+      function renderLeaderboard(entries, mode, sourceMode) {
+        lbList.textContent = '';
+        const top = entries.slice(0, 30);
+
+        if (top.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'lb-empty';
+          empty.textContent = sourceMode === 'global'
+            ? 'Пока пусто! Налей идеальный бокал и стань первым в списке 🍺'
+            : 'Налей идеальный бокал, чтобы записать свой первый рекорд!';
+          lbList.appendChild(empty);
+        } else {
+          for (let idx = 0; idx < top.length; idx++) {
+            const item = top[idx];
+            const row = document.createElement('div');
+            row.className = 'lb-row';
+            if (idx === 0) row.classList.add('top1');
+            else if (idx === 1) row.classList.add('top2');
+            else if (idx === 2) row.classList.add('top3');
+            if (item.uid === playerProfile.uid) row.classList.add('me');
+
+            const rankEl = document.createElement('div');
+            rankEl.className = 'lb-rank';
+            rankEl.textContent = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'lb-name';
+            nameEl.textContent = item.name;
+
+            const scoreEl = document.createElement('div');
+            scoreEl.className = 'lb-score';
+            scoreEl.textContent = String(item.score);
+
+            row.appendChild(rankEl);
+            row.appendChild(nameEl);
+            row.appendChild(scoreEl);
+            lbList.appendChild(row);
+          }
+        }
+
+        const myIdx = entries.findIndex(e => e.uid === playerProfile.uid);
+        const myScore = myIdx >= 0 ? entries[myIdx].score : bestByMode[mode];
+        lbMeRank.textContent = myIdx >= 0 ? `#${myIdx + 1}` : '#—';
+        lbMeName.textContent = playerProfile.name;
+        lbMeScore.textContent = String(myScore || 0);
+      }
+
+      async function loadLeaderboardView(mode) {
+        lbActiveTab = mode;
+        lbTabClassic.classList.toggle('active', mode === 'classic');
+        lbTabHardcore.classList.toggle('active', mode === 'hardcore');
+        if (lbLoading) return;
+        lbLoading = true;
+        lbStatus.classList.remove('warn');
+        lbStatus.textContent = LB_ENABLED ? 'Загрузка общего рейтинга...' : 'Локальный режим (база ещё не подключена).';
+
+        try {
+          if (LB_ENABLED && bestByMode[mode] > 0) {
+            try { await submitGlobalScore(mode, bestByMode[mode], false); } catch (_) {}
+          }
+          const res = await fetchGlobalScores(mode);
+          renderLeaderboard(res.entries, mode, res.mode);
+          if (res.mode === 'global') {
+            lbStatus.textContent = `Общий рейтинг • участников: ${res.entries.length}`;
+          } else {
+            lbStatus.classList.add('warn');
+            lbStatus.textContent = LB_IS_CONSOLE_LINK
+              ? 'Вставлена не та ссылка! Нужна ссылка базы (заканчивается на firebasedatabase.app).'
+              : 'Показан только твой рекорд. Вставь ссылку базы Firebase в 13-ю строку файла index.html.';
+          }
+        } catch (_) {
+          lbStatus.classList.add('warn');
+          lbStatus.textContent = 'Не удалось загрузить рейтинг. Проверь интернет или правила базы Firebase.';
+          const loc = bestByMode[mode];
+          renderLeaderboard(loc > 0 ? [{ uid: playerProfile.uid, name: playerProfile.name, score: loc }] : [], mode, 'local');
+        } finally {
+          lbLoading = false;
+        }
+      }
+
+      function openLeaderboard() {
+        if (running) {
+          lbPausedRunning = true;
+          running = false;
+          stopPourSound();
+          stopLoop();
+          if (glass) glass.pouring = false;
+        } else {
+          lbPausedRunning = false;
+        }
+        lbOverlay.classList.remove('hidden');
+        haptic('light');
+        loadLeaderboardView(gameMode);
+      }
+
+      function closeLeaderboard() {
+        lbOverlay.classList.add('hidden');
+        if (lbPausedRunning) {
+          lbPausedRunning = false;
+          running = true;
+          startLoop();
+        }
+        haptic('selection');
+      }
+
+      document.getElementById('lbHudBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('lbStartBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('lbOverBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('lbCloseBtn').addEventListener('click', closeLeaderboard);
+      document.getElementById('lbRefreshBtn').addEventListener('click', () => { haptic('selection'); loadLeaderboardView(lbActiveTab); });
+      lbTabClassic.addEventListener('click', () => { haptic('selection'); loadLeaderboardView('classic'); });
+      lbTabHardcore.addEventListener('click', () => { haptic('selection'); loadLeaderboardView('hardcore'); });
+      lbOverlay.addEventListener('click', (e) => { if (e.target === lbOverlay) closeLeaderboard(); });
+
+      document.getElementById('lbEditNameBtn').addEventListener('click', async () => {
+        const entered = window.prompt('Как тебя показывать в таблице лидеров? (до 24 символов)', playerProfile.name);
+        if (!entered) return;
+        const clean = entered.trim().slice(0, 24);
+        if (!clean) return;
+        playerProfile.name = clean;
+        localStorage.setItem('foam_custom_name', clean);
+        lbMeName.textContent = clean;
+        haptic('success');
+        if (LB_ENABLED) {
+          lbStatus.textContent = 'Обновляем имя...';
+          for (const m of ['classic', 'hardcore']) {
+            if (bestByMode[m] > 0) {
+              try { await submitGlobalScore(m, bestByMode[m], true); } catch (_) {}
+            }
+          }
+        }
+        loadLeaderboardView(lbActiveTab);
+      });
+
+      // --- Update Loop ---
+      function update(dt) {
+        time += dt;
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+        // Smoothly interpolate visual intoxication intensity (0..1)
+        const targetDrunk = gameMode === 'hardcore' ? clamp(promille / 3.4, 0, 1) : 0;
+        drunkVis += (targetDrunk - drunkVis) * Math.min(1, dt * 3.2);
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.life -= dt;
+          ft.y -= 42 * dt;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        if (!running || !glass) return;
+
+        // Animate bubbles
+        const bSpdMult = glass.drink.bubbleRate * (glass.pouring ? 1.8 : 0.65);
+        for (let i = 0; i < glass.bubbles.length; i++) {
+          const b = glass.bubbles[i];
+          b.y -= b.spd * bSpdMult * dt;
+          if (b.y < 0) {
+            b.y = 1;
+            b.x = (Math.random() - 0.5) * 0.7;
+          }
+        }
+
+        // Smooth tap lever
+        glass.tapAngle += ((glass.pouring ? 1 : 0) - glass.tapAngle) * Math.min(1, dt * 18);
+
+        if (roundPhase === 'slideIn') {
+          phaseTimer -= dt;
+          const t = clamp(phaseTimer / 0.26, 0, 1);
+          slideOffset = W * 0.82 * (t * t);
+          if (phaseTimer <= 0) {
+            slideOffset = 0;
+            roundPhase = 'active';
+          }
+          return;
+        }
+
+        if (roundPhase === 'celebrate') {
+          phaseTimer -= dt;
+          if (phaseTimer <= 0) {
+            roundIndex++;
+            setupRound();
+          }
+          return;
+        }
+
+        if (roundPhase === 'drinking') {
+          // Lift glass and rapidly drain it, raising promille!
+          phaseTimer -= dt;
+          const prog = 1 - clamp(phaseTimer / 0.68, 0, 1);
+          drinkLift = Math.sin(prog * Math.PI);
+          if (prog > 0.18) {
+            const drain = dt * 2.1;
+            glass.liquid = Math.max(0, glass.liquid - drain);
+            glass.foam = Math.max(0, glass.foam - drain * 0.85);
+          }
+          if (phaseTimer <= 0) {
+            drinkLift = 0;
+            // Apply intoxication change based on ABV of what you just drank!
+            if (glass.drink.isZero) {
+              promille = Math.max(0.2, promille - 0.2);
+              addFloatText(geom.cx, geom.topY + 20, 'Фух! 0.0% 💧', '#86efac', 19);
+            } else {
+              const delta = 0.28 + glass.drink.abvNum * 0.045; // ~0.44 to 0.59 per glass
+              promille = Math.min(4.5, promille + delta);
+              addFloatText(geom.cx, geom.topY + 20, `+${delta.toFixed(1)}‰ 🥴`, '#fca5a5', 20);
+            }
+            updateHud();
+            roundIndex++;
+            setupRound();
+          }
+          return;
+        }
+
+        if (roundPhase === 'fail') {
+          if (glass.status === 'overflow') {
+            glass.overflowAmt = Math.min(1, glass.overflowAmt + dt * 2.4);
+            for (let i = 0; i < glass.drips.length; i++) {
+              const d = glass.drips[i];
+              d.len = Math.min(d.maxLen, d.len + d.speed * dt);
+            }
+          }
+          phaseTimer -= dt;
+          if (phaseTimer <= 0) {
+            showGameOverScreen();
+          }
+          return;
+        }
+
+        // Active pouring & settling
+        if (glass.pouring) {
+          // In "В стельку" mode, unsteady hand causes pouring pressure to surge and dip!
+          let flowMod = 1;
+          let wobble = 0;
+          if (gameMode === 'hardcore' && drunkVis > 0.03) {
+            wobble = Math.sin(time * (4.2 + drunkVis * 3.5) + glass.surgePhase) * 0.65
+                   + Math.cos(time * 8.1 + glass.surgePhase) * 0.35;
+            flowMod = clamp(1 + wobble * drunkVis * 0.48, 0.55, 1.55);
+          }
+
+          const dLiq = glass.drink.pourRate * glass.speedMult * flowMod * dt;
+          const dFoam = dLiq * glass.drink.foamRatio;
+          glass.liquid += dLiq;
+          glass.foam += dFoam;
+
+          const totalLevel = glass.liquid + glass.foam;
+          updatePourSound(totalLevel, wobble * drunkVis);
+
+          glass.vibroTickAccum += dt;
+          if (glass.vibroTickAccum >= 0.14) {
+            glass.vibroTickAccum = 0;
+            haptic('selection');
+          }
+
+          if (totalLevel > 1.015) {
+            glass.status = 'overflow';
+            glass.pouring = false;
+            glass.released = true;
+            glass.drips = Array.from({ length: 7 }, (_, k) => ({
+              xNorm: -0.44 + (k / 6) * 0.88,
+              len: 8,
+              maxLen: 45 + Math.random() * 85,
+              speed: 95 + Math.random() * 85,
+              w: 5 + Math.random() * 5
+            }));
+            triggerFail('overflow');
+          }
+        } else if (glass.status === 'settling') {
+          if (glass.inertiaLeft > 0) {
+            const step = Math.min(glass.inertiaLeft, glass.inertiaTotal * (dt / (glass.drink.settleTime * 0.75)));
+            glass.foam += step;
+            glass.inertiaLeft -= step;
+          }
+
+          const totalLevel = glass.liquid + glass.foam;
+          if (totalLevel > 1.015) {
+            glass.status = 'overflow';
+            glass.drips = Array.from({ length: 7 }, (_, k) => ({
+              xNorm: -0.44 + (k / 6) * 0.88,
+              len: 8,
+              maxLen: 45 + Math.random() * 85,
+              speed: 95 + Math.random() * 85,
+              w: 5 + Math.random() * 5
+            }));
+            triggerFail('overflow');
+            return;
+          }
+
+          glass.settleTimer -= dt;
+          if (glass.settleTimer <= 0) {
+            if (totalLevel < glass.zoneMin) {
+              glass.status = 'underfill';
+              triggerFail('underfill');
+            } else if (totalLevel > glass.zoneMax + 0.015) {
+              glass.status = 'overflow';
+              glass.drips = Array.from({ length: 6 }, (_, k) => ({
+                xNorm: -0.42 + (k / 5) * 0.84,
+                len: 6,
+                maxLen: 35 + Math.random() * 60,
+                speed: 85 + Math.random() * 60,
+                w: 4 + Math.random() * 4
+              }));
+              triggerFail('overflow');
+            } else {
+              const center = (glass.zoneMin + glass.zoneMax) * 0.5;
+              const half = (glass.zoneMax - glass.zoneMin) * 0.5;
+              const isBullseye = Math.abs(totalLevel - center) <= half * 0.36;
+              glass.status = isBullseye ? 'bullseye' : 'ok';
+              onGlassSuccess(isBullseye);
+            }
+          }
+        }
+      }
+
+      // --- Rendering ---
+      function drawTapAndStream() {
+        const tx = geom.cx;
+        const ty = tapBarY;
+        const isLight = theme === 'light';
+
+        const metalMain = isLight ? '#cbd5e1' : '#d4a23c';
+        const metalDark = isLight ? '#64748b' : '#8a621a';
+        const metalHi = isLight ? '#f8fafc' : '#fde68a';
+
+        if (glass.pouring) {
+          const fillTopY = geom.botY - clamp(glass.liquid + glass.foam * 0.65, 0, 1) * (geom.h - 10);
+          const streamW = 7.2 + Math.sin(time * 40) * 1.1;
+          ctx.fillStyle = glass.drink.streamCol;
+          ctx.beginPath();
+          ctx.roundRect(tx - streamW * 0.5, ty + 24, streamW, Math.max(0, fillTopY - (ty + 20)), 4);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.fillRect(tx - streamW * 0.25, ty + 24, streamW * 0.25, Math.max(0, fillTopY - (ty + 20)));
+        }
+
+        ctx.save();
+        ctx.translate(tx, ty);
+
+        ctx.fillStyle = metalDark;
+        ctx.fillRect(-10, -44, 20, 46);
+        ctx.fillStyle = metalMain;
+        ctx.fillRect(-7, -44, 14, 46);
+        ctx.fillStyle = metalHi;
+        ctx.fillRect(-4, -44, 4, 46);
+
+        ctx.fillStyle = metalMain;
+        ctx.beginPath();
+        ctx.roundRect(-13, -4, 26, 18, 6);
+        ctx.fill();
+
+        ctx.fillStyle = metalDark;
+        ctx.beginPath();
+        ctx.roundRect(-6, 12, 12, 16, [0, 0, 4, 4]);
+        ctx.fill();
+        ctx.fillStyle = metalHi;
+        ctx.fillRect(-3, 12, 3, 14);
+
+        ctx.save();
+        ctx.translate(0, -4);
+        ctx.rotate(glass.tapAngle * 0.52);
+        ctx.fillStyle = isLight ? '#1e293b' : '#1b4332';
+        ctx.beginPath();
+        ctx.roundRect(-5, -34, 10, 32, 5);
+        ctx.fill();
+        ctx.fillStyle = glass.drink.liqTop;
+        ctx.beginPath();
+        ctx.arc(0, -24, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = metalHi;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawGlassCore(offsetX, offsetY, tiltRad, alpha, isGhost) {
+        const { topY, botY, w, h } = geom;
+        const innerBotY = botY - 8;
+        const innerH = h - 10;
+        const isLight = theme === 'light';
+
+        ctx.save();
+        if (alpha < 1) ctx.globalAlpha = alpha;
+        ctx.translate(geom.cx + slideOffset + offsetX, offsetY);
+        if (tiltRad !== 0) {
+          ctx.translate(0, botY);
+          ctx.rotate(tiltRad);
+          ctx.translate(0, -botY);
+        }
+
+        // Mug handle for Kvass
+        if (glass.drink.shape === 'mug') {
+          ctx.strokeStyle = isLight ? 'rgba(90, 70, 50, 0.38)' : 'rgba(255, 255, 255, 0.32)';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(w * 0.45, topY + h * 0.48, h * 0.2, -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+        }
+
+        // Glass body tint
+        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.fill(cachedGlassPath);
+
+        // Clip contents inside glass
+        ctx.save();
+        ctx.clip(cachedGlassPath);
+
+        const liqH = clamp(glass.liquid, 0, 1.05) * innerH;
+        const foamH = clamp(glass.foam, 0, 1.05) * innerH;
+        const liqTopY = innerBotY - liqH;
+        const foamTopY = innerBotY - (liqH + foamH);
+
+        // 1. Liquid
+        if (liqH > 0.5) {
+          ctx.fillStyle = cachedLiqGrad;
+          ctx.fillRect(-w, liqTopY, w * 2, liqH + 16);
+
+          if (!isGhost) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+            for (let i = 0; i < glass.bubbles.length; i++) {
+              const b = glass.bubbles[i];
+              const by = liqTopY + b.y * liqH;
+              if (by > liqTopY + 3 && by < innerBotY - 2) {
+                ctx.beginPath();
+                ctx.arc(b.x * w * 0.85, by, b.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+        }
+
+        // 2. Foam head
+        if (foamH > 0.5) {
+          ctx.fillStyle = cachedFoamGrad;
+          ctx.beginPath();
+          const waveAmp = glass.pouring ? 3.4 : 1.3;
+          ctx.moveTo(-w, liqTopY + 5);
+          ctx.lineTo(-w, foamTopY);
+          const stepX = 16;
+          for (let wx = -w * 0.55; wx <= w * 0.55; wx += stepX) {
+            const wy = foamTopY + Math.sin(wx * 0.1 + time * (glass.pouring ? 13 : 4)) * waveAmp;
+            ctx.lineTo(wx, wy);
+          }
+          ctx.lineTo(w, foamTopY);
+          ctx.lineTo(w, liqTopY + 5);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 3. Target Zone (subtle wavy ripple in "В стельку" mode!)
+        const zMaxY = innerBotY - glass.zoneMax * innerH;
+        const zMinY = innerBotY - glass.zoneMin * innerH;
+        const zMidY = (zMaxY + zMinY) * 0.5;
+        const totalLvl = glass.liquid + glass.foam;
+        const inZone = totalLvl >= glass.zoneMin && totalLvl <= glass.zoneMax + 0.015;
+
+        ctx.fillStyle = inZone ? 'rgba(34, 197, 94, 0.28)' : 'rgba(34, 197, 94, 0.16)';
+        ctx.fillRect(-w, zMaxY, w * 2, zMinY - zMaxY);
+
+        const lineRipple = drunkVis > 0.05 ? drunkVis * 4.5 : 0;
+
+        // Lower green dashed line (ripples when drunk!)
+        ctx.strokeStyle = inZone ? '#4ade80' : 'rgba(74, 222, 128, 0.9)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        for (let lx = -w * 0.55; lx <= w * 0.55; lx += 16) {
+          const ly = zMinY + (lineRipple ? Math.sin(lx * 0.09 + time * 5.2) * lineRipple : 0);
+          if (lx === -w * 0.55) ctx.moveTo(lx, ly);
+          else ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+
+        // Upper red dashed rim line
+        ctx.strokeStyle = totalLvl > glass.zoneMax ? '#ef4444' : 'rgba(248, 113, 113, 0.86)';
+        ctx.beginPath();
+        for (let lx = -w * 0.55; lx <= w * 0.55; lx += 16) {
+          const ly = zMaxY + (lineRipple ? Math.cos(lx * 0.09 + time * 4.7) * lineRipple : 0);
+          if (lx === -w * 0.55) ctx.moveTo(lx, ly);
+          else ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center golden line
+        if (!isGhost) {
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.34, zMidY);
+          ctx.lineTo(w * 0.34, zMidY);
+          ctx.stroke();
+        }
+
+        // Glass bottom & highlight
+        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.18)';
+        ctx.fillRect(-w, innerBotY, w * 2, 14);
+
+        if (!isGhost) {
+          ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.16)';
+          ctx.beginPath();
+          ctx.roundRect(-w * 0.36, topY + 12, w * 0.09, h - 30, 8);
+          ctx.fill();
+        }
+
+        ctx.restore(); // end clip
+
+        // Outer glass contour
+        ctx.strokeStyle = glass.status === 'bullseye'
+          ? '#fde047'
+          : (glass.status === 'ok' ? '#4ade80' : (isLight ? 'rgba(75, 55, 35, 0.42)' : 'rgba(255, 255, 255, 0.42)'));
+        ctx.lineWidth = (glass.status === 'ok' || glass.status === 'bullseye') ? 3.2 : 2.4;
+        ctx.stroke(cachedGlassPath);
+
+        // Side marker strip
+        if (!isGhost) {
+          ctx.fillStyle = inZone ? '#4ade80' : '#22c55e';
+          ctx.fillRect(w * 0.5 + 6, zMaxY, 4, Math.max(4, zMinY - zMaxY));
+        }
+
+        // Overflowing foam cap & drips
+        if (!isGhost && glass.status === 'overflow') {
+          ctx.fillStyle = glass.drink.foamTop;
+          for (let k = -3; k <= 3; k++) {
+            const r = (12 + (k % 2 === 0 ? 4 : 0)) * (0.4 + glass.overflowAmt * 0.65);
+            ctx.beginPath();
+            ctx.arc(k * (w * 0.14), topY + 2, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          for (let i = 0; i < glass.drips.length; i++) {
+            const d = glass.drips[i];
+            ctx.beginPath();
+            ctx.roundRect(d.xNorm * w - d.w * 0.5, topY + 2, d.w, d.len, d.w * 0.5);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // Super-fast drunk visual overlay (Zero CSS/Canvas Blur -> Silky 60 FPS!)
+      function drawDrunkAtmosphere() {
+        if (drunkVis < 0.02) return;
+
+        // 1. Pre-rendered soft tunnel vignette (pulsing eye-haze)
+        const pulse = 0.72 + Math.sin(time * 2.4) * 0.28;
+        ctx.save();
+        ctx.globalAlpha = clamp(drunkVis * 0.85 * pulse, 0, 0.78);
+        ctx.drawImage(vigCache, 0, 0, W, H);
+
+        // 2. Subtle drunken heat-shimmer / eye-ripple waves across viewport
+        if (drunkVis > 0.15) {
+          const bands = 6;
+          ctx.fillStyle = theme === 'light' ? 'rgba(255, 228, 175, 0.12)' : 'rgba(215, 145, 255, 0.08)';
+          ctx.globalAlpha = clamp((drunkVis - 0.15) * 0.9, 0, 0.55);
+          for (let i = 0; i < bands; i++) {
+            const y = ((time * 44 + i * (H / bands)) % (H + 60)) - 30;
+            const waveH = 12 + Math.sin(time * 3 + i) * 6;
+            ctx.fillRect(0, y, W, waveH);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawParticlesAndText() {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const a = clamp(p.life / p.maxLife, 0, 1);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < floatTexts.length; i++) {
+          const ft = floatTexts[i];
+          const a = clamp(ft.life / ft.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+
+        // Screen shake on spill
+        if (shakeTime > 0) {
+          const mag = (shakeTime / 0.25) * 7;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        // Smooth drunk camera sway, roll & breathing zoom in "В стельку" mode
+        if (drunkVis > 0.02) {
+          const swayX = Math.sin(time * 1.45) * 14 * drunkVis + Math.sin(time * 2.9) * 4 * drunkVis;
+          const swayY = Math.cos(time * 1.15) * 8 * drunkVis;
+          const roll = Math.sin(time * 1.05 + 0.6) * 0.068 * drunkVis;
+          const zoom = 1 + drunkVis * 0.05 + Math.sin(time * 1.7) * 0.018 * drunkVis;
+          ctx.translate(W * 0.5 + swayX, H * 0.5 + swayY);
+          ctx.rotate(roll);
+          ctx.scale(zoom, zoom);
+          ctx.translate(-W * 0.5, -H * 0.5);
+        }
+
+        // 1. Single ultra-fast blit of pre-rendered bar background!
+        ctx.drawImage(bgCache, -36, -36, W + 72, H + 72);
+
+        if (glass) {
+          drawTapAndStream();
+
+          const liftY = -drinkLift * 54;
+          const liftTilt = drinkLift * 0.38;
+
+          // 2. Drunk Double-Vision Ghosts (authentic "двоится и мутнеет в глазах" at zero CPU cost!)
+          if (drunkVis > 0.08) {
+            const dAmt = (drunkVis - 0.08) / 0.92;
+            const sepX = (Math.sin(time * 2.3) * 18 + Math.cos(time * 3.7) * 7) * dAmt;
+            const sepY = Math.cos(time * 1.9) * 6 * dAmt;
+            const ghostAlpha = clamp(0.14 + dAmt * 0.34, 0.1, 0.44);
+            drawGlassCore(sepX, liftY + sepY, liftTilt + sepX * 0.0025, ghostAlpha, true);
+
+            if (dAmt > 0.45) {
+              // Second softer opposite ghost when heavily drunk (>1.8‰)
+              const g2Alpha = clamp((dAmt - 0.45) * 0.42, 0.05, 0.25);
+              drawGlassCore(-sepX * 0.72, liftY - sepY * 0.6, liftTilt - sepX * 0.002, g2Alpha, true);
+            }
+          }
+
+          // 3. Main sharp glass
+          drawGlassCore(0, liftY, liftTilt, 1, false);
+        }
+
+        drawParticlesAndText();
+        ctx.restore();
+
+        // 4. Screen-space drunk haze & ripples on top
+        drawDrunkAtmosphere();
+      }
+
+      // --- Viewport & Init ---
+      function handleViewportUpdate() {
+        applySafeInsets();
+        resize();
+        setTimeout(() => {
+          applySafeInsets();
+          resize();
+        }, 160);
+      }
+
+      window.addEventListener('resize', handleViewportUpdate);
+      window.addEventListener('orientationchange', handleViewportUpdate);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportUpdate);
+      }
+      if (tg && typeof tg.onEvent === 'function') {
+        try {
+          tg.onEvent('viewportChanged', handleViewportUpdate);
+          tg.onEvent('fullscreenChanged', handleViewportUpdate);
+          tg.onEvent('safeAreaChanged', handleViewportUpdate);
+          tg.onEvent('contentSafeAreaChanged', handleViewportUpdate);
+        } catch (_) {}
+      }
+
+      setTheme(theme);
+      syncToggleIcons();
+      handleViewportUpdate();
+      // Static preview glass behind start menu (no 60fps loop burning CPU while menu is open!)
+      glass = createGlass(DRINKS[0]);
+      glass.liquid = 0.68;
+      glass.foam = 0.24;
+      updateHud();
+      render();
+    })();
+  </script>
+</body>
+</html>
