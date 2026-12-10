@@ -5,13 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#120d0a" id="metaThemeColor" />
+  <meta name="theme-color" content="#120c09" />
   <title>Идеальная пенка</title>
+
+  <!-- Превью-карточка при отправке ссылки -->
+  <meta property="og:title" content="Идеальная пенка 🍺" />
+  <meta property="og:description" content="Налей идеальную пенку и не перелей! Режимы «Классика» и «В стельку» 🥴" />
+  <meta property="og:image" content="preview.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <script>
     // =========================================================================
-    // ВСТАВЬ ССЫЛКУ НА БАЗУ РЕКОРДОВ (FIREBASE) МЕЖДУ КАВЫЧЕК НИЖЕ:
+    // 1) ССЫЛКА НА БАЗУ РЕКОРДОВ (FIREBASE) — вставь между кавычек:
     const LEADERBOARD_URL = "https://perfect-foam-default-rtdb.europe-west1.firebasedatabase.app/";
+
+    // 2) ПРЯМАЯ ССЫЛКА НА ИГРУ В TELEGRAM (для кнопки «Позвать друга»):
+    // Например: "https://t.me/perfect_foam_77_bot/Play"
+    const APP_LINK = "";
     // =========================================================================
   </script>
 
@@ -29,35 +40,19 @@
     :root {
       --app-safe-top: 0px;
       --app-safe-bottom: 0px;
-      --bg-outer: #120d0a;
-      --pill-bg: rgba(22, 15, 11, 0.88);
-      --pill-border: rgba(235, 190, 110, 0.30);
+      --bg-outer: #120c09;
+      --pill-bg: rgba(20, 13, 9, 0.90);
+      --pill-border: rgba(235, 184, 92, 0.34);
       --pill-text: #fff8ea;
       --accent: #f5b942;
-      --card-bg-1: #211610;
-      --card-bg-2: #120c09;
-      --card-border: rgba(235, 190, 110, 0.28);
+      --card-bg-1: #241710;
+      --card-bg-2: #130c08;
+      --card-border: rgba(235, 184, 92, 0.30);
       --card-text: #fff7e8;
-      --card-sub: rgba(255, 240, 215, 0.78);
+      --card-sub: rgba(255, 238, 210, 0.78);
       --chip-bg: rgba(255, 255, 255, 0.08);
       --chip-border: rgba(255, 255, 255, 0.14);
-      --overlay-bg: rgba(10, 7, 5, 0.78);
-    }
-
-    body.theme-light {
-      --bg-outer: #e9dcc8;
-      --pill-bg: rgba(255, 250, 240, 0.92);
-      --pill-border: rgba(145, 98, 46, 0.30);
-      --pill-text: #2a1c11;
-      --accent: #d97706;
-      --card-bg-1: #fffbf4;
-      --card-bg-2: #f3e6d0;
-      --card-border: rgba(155, 106, 52, 0.28);
-      --card-text: #25180e;
-      --card-sub: rgba(54, 36, 20, 0.78);
-      --chip-bg: rgba(130, 82, 32, 0.09);
-      --chip-border: rgba(130, 82, 32, 0.22);
-      --overlay-bg: rgba(40, 26, 12, 0.56);
+      --overlay-bg: rgba(9, 6, 4, 0.80);
     }
 
     html, body {
@@ -65,6 +60,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg-outer);
@@ -78,11 +74,12 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       max-width: 640px;
       margin: 0 auto;
       overflow: hidden;
       overscroll-behavior: none;
-      box-shadow: 0 0 48px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.65);
     }
 
     canvas {
@@ -109,13 +106,7 @@
     .hud-left {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-    }
-
-    .hud-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .pill {
@@ -129,7 +120,7 @@
       color: var(--pill-text);
       font-weight: 800;
       font-size: 14px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.30);
     }
 
     .score-num {
@@ -139,32 +130,15 @@
     }
 
     .sub-pill {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       padding: 4px 10px;
       opacity: 0.94;
     }
 
-    .drunk-pill {
-      display: none;
-      font-size: 12.5px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      padding: 5px 10px;
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-    body.theme-light .drunk-pill {
-      color: #b91c1c;
-      border-color: rgba(185, 28, 28, 0.4);
-    }
-    .drunk-pill.visible {
-      display: inline-flex;
-    }
-
     .hud-right {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       pointer-events: auto;
     }
 
@@ -182,12 +156,13 @@
       justify-content: center;
       cursor: pointer;
       transition: transform 0.1s ease, opacity 0.15s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     }
     .icon-btn:active {
       transform: scale(0.92);
     }
     .icon-btn.is-off {
-      opacity: 0.52;
+      opacity: 0.5;
     }
     .icon-btn.is-off::after {
       content: "";
@@ -216,12 +191,12 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      padding: 6px 14px;
-      border-radius: 16px;
+      padding: 5px 14px;
+      border-radius: 15px;
       background: var(--pill-bg);
       border: 1px solid var(--pill-border);
       text-align: center;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
 
     .drink-name {
@@ -249,62 +224,160 @@
     }
     .abv-badge.zero {
       background: rgba(34, 197, 94, 0.22);
-      color: #22c55e;
-    }
-    body.theme-light .abv-badge.zero {
-      color: #15803d;
+      color: #4ade80;
     }
 
-    /* Bottom Pour Button */
-    .controls {
+    /* Bottom Control Area (Drunk Meter + Pour Button) */
+    .bottom-controls {
       position: absolute;
-      bottom: max(18px, calc(var(--app-safe-bottom) + 14px), env(safe-area-inset-bottom));
+      bottom: max(16px, calc(var(--app-safe-bottom) + 12px), env(safe-area-inset-bottom));
       left: 16px;
       right: 16px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
       z-index: 14;
       pointer-events: auto;
     }
 
+    /* Пьяномер — прямо над кнопкой, перед глазами */
+    .drunk-meter {
+      display: none;
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(180deg, rgba(36, 20, 14, 0.95), rgba(22, 12, 9, 0.97));
+      border: 1.5px solid rgba(251, 146, 60, 0.65);
+      border-radius: 15px;
+      padding: 7px 12px 8px;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 14px rgba(249, 115, 22, 0.24);
+      pointer-events: none;
+      transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .drunk-meter.visible {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .drunk-meter.bump {
+      transform: scale(1.06);
+      border-color: #fde047;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 24px rgba(251, 146, 60, 0.72);
+    }
+    .drunk-meter.bump-cool {
+      transform: scale(1.04);
+      border-color: #4ade80;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 20px rgba(74, 222, 128, 0.55);
+    }
+
+    .dm-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dm-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fdba74;
+    }
+    .dm-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 238, 210, 0.85);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dm-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 8px rgba(249, 115, 22, 0.55);
+      flex-shrink: 0;
+    }
+
+    .dm-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .dm-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #facc15 0%, #f97316 55%, #ef4444 100%);
+      transition: width 0.42s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+
+    .dm-delta {
+      position: absolute;
+      right: 12px;
+      top: -12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      background: #ef4444;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.55);
+      opacity: 0;
+      transform: translateY(8px) scale(0.7);
+      transition: transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.28s ease;
+    }
+    .dm-delta.cool {
+      background: #16a34a;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.5);
+    }
+    .dm-delta.show {
+      opacity: 1;
+      transform: translateY(-6px) scale(1.06);
+    }
+
+    /* Кнопка НАЛИТЬ — яркая и в классике, и в режиме «В стельку» */
     .pour-btn {
       width: 100%;
       max-width: 344px;
-      height: 68px;
+      height: 62px;
       border-radius: 20px;
-      border: 2px solid rgba(255, 232, 165, 0.55);
-      background: linear-gradient(180deg, #f5b942 0%, #d97706 100%);
-      color: #1c1004;
-      font-size: 17px;
+      border: 2px solid #ffe49e;
+      background: linear-gradient(180deg, #ffd059 0%, #e08209 100%);
+      color: #1b0e02;
+      font-size: 21px;
       font-weight: 900;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.7px;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.45);
-      transition: transform 0.08s ease, opacity 0.14s ease;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 185, 66, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.52);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.14s ease;
       touch-action: none;
-    }
-    .pour-btn .btn-sub {
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0.78;
     }
     .pour-btn.pressing {
       transform: translateY(3px) scale(0.97);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 185, 66, 0.5);
-    }
-    .pour-btn.locked {
-      opacity: 0.45;
-      transform: scale(0.98);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 28px rgba(255, 208, 89, 0.75);
     }
     .pour-btn.drunk-mode {
-      background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%);
-      color: #fff8ee;
-      border-color: rgba(255, 215, 175, 0.55);
+      border-color: #ffd3a5;
+      background: linear-gradient(180deg, #ff9933 0%, #ea4c0e 100%);
+      color: #fffdf8;
+      text-shadow: 0 1px 3px rgba(90, 20, 0, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.46), 0 0 22px rgba(255, 118, 36, 0.58), inset 0 2px 0 rgba(255, 230, 195, 0.48);
+    }
+    .pour-btn.drunk-mode.pressing {
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), 0 0 32px rgba(255, 130, 40, 0.85);
+    }
+    .pour-btn.locked {
+      opacity: 0.48;
+      transform: scale(0.98);
     }
 
     /* Overlay Modals */
@@ -314,7 +387,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       background: var(--overlay-bg);
       z-index: 25;
       transition: opacity 0.2s ease;
@@ -333,11 +406,11 @@
       padding: 20px 18px;
       text-align: center;
       color: var(--card-text);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
     }
 
     .card-emoji {
-      font-size: 44px;
+      font-size: 42px;
       line-height: 1;
       margin-bottom: 8px;
     }
@@ -350,7 +423,7 @@
     }
 
     .card p {
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.42;
       color: var(--card-sub);
       margin-bottom: 14px;
@@ -381,17 +454,17 @@
     .mode-btn span.mode-sub {
       font-size: 10.5px;
       font-weight: 600;
-      opacity: 0.74;
+      opacity: 0.76;
     }
     .mode-btn.active {
-      background: rgba(245, 185, 66, 0.22);
+      background: rgba(245, 185, 66, 0.24);
       border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(245, 185, 66, 0.24);
+      box-shadow: 0 0 14px rgba(245, 185, 66, 0.26);
     }
     .mode-btn.hardcore-active {
-      background: rgba(234, 88, 12, 0.24);
+      background: rgba(234, 88, 12, 0.28);
       border-color: #fb923c;
-      box-shadow: 0 0 12px rgba(234, 88, 12, 0.28);
+      box-shadow: 0 0 14px rgba(234, 88, 12, 0.34);
     }
 
     .drinks-preview {
@@ -402,7 +475,7 @@
       margin-bottom: 15px;
     }
     .drink-chip {
-      padding: 4px 8px;
+      padding: 3.5px 8px;
       border-radius: 999px;
       background: var(--chip-bg);
       border: 1px solid var(--chip-border);
@@ -415,7 +488,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
     .stat-box {
       background: var(--chip-bg);
@@ -424,7 +497,7 @@
       padding: 10px;
     }
     .stat-label {
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--card-sub);
@@ -440,12 +513,12 @@
 
     .rank-banner {
       display: none;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       padding: 8px 12px;
       border-radius: 12px;
       background: rgba(245, 185, 66, 0.16);
       border: 1px solid rgba(245, 185, 66, 0.38);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--accent);
     }
@@ -458,15 +531,37 @@
       padding: 14px 18px;
       border: none;
       border-radius: 15px;
-      background: linear-gradient(135deg, #f5b942, #d97706);
+      background: linear-gradient(135deg, #ffd059, #d97706);
       color: #1c1004;
       font-size: 16px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.36);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.38);
       transition: transform 0.1s ease;
     }
     .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-share {
+      width: 100%;
+      margin-top: 9px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(74, 222, 128, 0.7);
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 5px 16px rgba(21, 128, 61, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .btn-share:active {
       transform: scale(0.97);
     }
 
@@ -490,26 +585,27 @@
       transform: scale(0.97);
     }
 
-    .theme-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .btn-ghost {
-      flex: 1;
-      padding: 9px 8px;
-      border-radius: 12px;
-      border: 1px solid var(--chip-border);
-      background: var(--chip-bg);
-      color: var(--card-text);
+    .toast {
+      position: absolute;
+      top: max(116px, calc(var(--app-safe-top) + 112px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(20, 83, 45, 0.96);
+      border: 1px solid #4ade80;
+      color: #ecfdf5;
+      padding: 7px 14px;
+      border-radius: 999px;
       font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 45;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
     }
-    .btn-ghost.active {
-      background: rgba(245, 185, 66, 0.22);
-      border-color: var(--accent);
-      color: var(--accent);
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Leaderboard Modal */
@@ -521,7 +617,7 @@
       max-height: 84dvh;
       display: flex;
       flex-direction: column;
-      padding: 18px 16px 15px;
+      padding: 18px 16px 14px;
       text-align: left;
     }
     .lb-header {
@@ -571,7 +667,7 @@
       cursor: pointer;
     }
     .lb-tab.active {
-      background: rgba(245, 185, 66, 0.22);
+      background: rgba(245, 185, 66, 0.24);
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -666,14 +762,11 @@
     }
     .lb-me-name {
       font-weight: 800;
-      color: #22c55e;
+      color: #4ade80;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       max-width: 145px;
-    }
-    body.theme-light .lb-me-name {
-      color: #15803d;
     }
     .lb-edit-btn {
       padding: 5px 9px;
@@ -692,23 +785,22 @@
   <div id="stage-wrap">
     <canvas id="game"></canvas>
 
+    <div class="toast" id="toastEl">Ссылка скопирована!</div>
+
     <!-- HUD -->
     <div class="hud">
       <div class="hud-left">
-        <div class="hud-row">
-          <div class="pill">
-            <span>🍺</span>
-            <span class="score-num" id="scoreEl">0</span>
-          </div>
-          <div class="pill drunk-pill" id="drunkPill">🥴 <span id="promilleEl">0.0</span>‰</div>
+        <div class="pill">
+          <span>🍺</span>
+          <span class="score-num" id="scoreEl">0</span>
         </div>
         <div class="pill sub-pill">Рекорд: <span id="hudBestEl">0</span></div>
       </div>
 
       <div class="hud-right">
+        <button class="icon-btn" id="inviteHudBtn" title="Позвать друга">👥</button>
         <button class="icon-btn" id="lbHudBtn" title="Таблица лидеров">🏆</button>
         <button class="icon-btn" id="menuBtn" title="Меню">☰</button>
-        <button class="icon-btn" id="themeBtn" title="Сменить бар / тему">🌙</button>
         <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
         <button class="icon-btn" id="vibroBtn" title="Вибрация">📳</button>
       </div>
@@ -716,7 +808,7 @@
 
     <!-- Active Drink Info -->
     <div class="drink-bar">
-      <div class="drink-tag" id="drinkTag">
+      <div class="drink-tag">
         <div class="drink-name" id="drinkNameEl">Светлый Лагер</div>
         <div class="drink-meta">
           <span class="abv-badge" id="drinkAbvEl">4.8%</span>
@@ -725,12 +817,21 @@
       </div>
     </div>
 
-    <!-- Bottom Tap Button -->
-    <div class="controls">
-      <button class="pour-btn" id="btnPour">
-        <span id="btnPourLabel">🍺 ДЕРЖИ — НАЛИВАЙ</span>
-        <span class="btn-sub" id="btnPourSub">Отпусти заранее — пена дойдёт сама</span>
-      </button>
+    <!-- Bottom Controls: Пьяномер + Кнопка НАЛИТЬ -->
+    <div class="bottom-controls">
+      <div class="drunk-meter" id="drunkMeter">
+        <div class="dm-delta" id="dmDelta">+0.5‰</div>
+        <div class="dm-top">
+          <span class="dm-label">🥴 ПЬЯНОМЕР</span>
+          <span class="dm-status" id="dmStatus">Трезв как стёклышко</span>
+          <span class="dm-val"><span id="promilleEl">0.0</span>‰</span>
+        </div>
+        <div class="dm-track">
+          <div class="dm-fill" id="dmFill"></div>
+        </div>
+      </div>
+
+      <button class="pour-btn" id="btnPour">🍺 НАЛИТЬ</button>
     </div>
 
     <!-- Start Screen -->
@@ -763,12 +864,8 @@
         </div>
 
         <button class="btn-primary" id="startBtn">Встать за бар</button>
+        <button class="btn-share" id="inviteStartBtn">🍻 Позвать друга выпить</button>
         <button class="btn-secondary" id="lbStartBtn">🏆 Таблица лидеров</button>
-
-        <div class="theme-row">
-          <button class="btn-ghost active" id="pickDark">🌙 Ирландский паб</button>
-          <button class="btn-ghost" id="pickLight">☀️ Светлый бар</button>
-        </div>
       </div>
     </div>
 
@@ -793,10 +890,9 @@
         <div class="rank-banner" id="overRankBanner"></div>
 
         <button class="btn-primary" id="restartBtn">Налить ещё раз</button>
+        <button class="btn-share" id="inviteOverBtn">🍻 Позвать друга побить рекорд</button>
         <button class="btn-secondary" id="lbOverBtn">🏆 Таблица лидеров</button>
-        <div class="theme-row">
-          <button class="btn-ghost" id="backMenuBtn">Сменить режим / бар</button>
-        </div>
+        <button class="btn-secondary" id="backMenuBtn">Сменить режим</button>
       </div>
     </div>
 
@@ -833,25 +929,10 @@
 
   <script>
     (() => {
-      // --- Telegram WebApp Setup (Full-Screen iOS & Android) ---
+      // --- Telegram WebApp Full-Screen Setup (iPhone & Android) ---
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      const metaThemeColor = document.getElementById('metaThemeColor');
       let safeTopPx = 0;
       let safeBottomPx = 0;
-
-      function syncTelegramColors(currentTheme) {
-        const isLight = currentTheme === 'light';
-        const topCol = isLight ? '#d8c3a5' : '#120d0a';
-        const botCol = isLight ? '#b08968' : '#1b110b';
-        document.body.classList.toggle('theme-light', isLight);
-        if (metaThemeColor) metaThemeColor.setAttribute('content', topCol);
-        if (!tg) return;
-        try {
-          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(topCol);
-          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(topCol);
-          if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(botCol);
-        } catch (_) {}
-      }
 
       function applySafeInsets() {
         let topInset = 0;
@@ -878,6 +959,9 @@
           if (typeof tg.disableVerticalSwipes === 'function') {
             tg.disableVerticalSwipes();
           }
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#120c09');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#120c09');
+          if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor('#180e09');
           applySafeInsets();
           const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
           if (user && user.first_name) {
@@ -892,7 +976,6 @@
       }, { passive: false });
 
       // --- Settings ---
-      let theme = localStorage.getItem('foam_theme') === 'light' ? 'light' : 'dark';
       let soundOn = localStorage.getItem('foam_sound') !== '0';
       let vibroOn = localStorage.getItem('foam_vibro') !== '0';
       let gameMode = 'classic'; // 'classic' | 'hardcore' ("В стельку")
@@ -907,6 +990,49 @@
         if (val > bestByMode[mode]) {
           bestByMode[mode] = val;
           localStorage.setItem(`foam_best_${mode}`, String(val));
+        }
+      }
+
+      // --- Invite Friend / Share ---
+      const toastEl = document.getElementById('toastEl');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function inviteFriend(includeScore = false) {
+        haptic('light');
+        const shareUrl = (APP_LINK || '').trim() || window.location.href.split('?')[0];
+        const modeLabel = gameMode === 'hardcore' ? '«В стельку» 🥴' : '«Классика» 🍺';
+        const myRec = includeScore ? Math.max(score, bestByMode[gameMode]) : bestByMode[gameMode];
+        const shareText = (includeScore && myRec > 0)
+          ? `Я налил ${myRec} бокалов подряд в режиме ${modeLabel} в «Идеальной пенке»! Сможешь перебить? 🍺`
+          : `Погнали в бар в «Идеальной пенке»! Попробуй налить и не перелить, особенно в режиме «В стельку» 🍺🥴`;
+
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+
+        if (tg && typeof tg.openTelegramLink === 'function') {
+          try {
+            tg.openTelegramLink(tgShareUrl);
+            return;
+          } catch (_) {}
+        }
+        if (navigator.share) {
+          navigator.share({ title: 'Идеальная пенка 🍺', text: shareText, url: shareUrl }).catch(() => {});
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(`${shareText} ${shareUrl}`).then(() => {
+            showToast('Приглашение скопировано!');
+          }).catch(() => {
+            window.open(tgShareUrl, '_blank');
+          });
+        } else {
+          window.open(tgShareUrl, '_blank');
         }
       }
 
@@ -1065,7 +1191,6 @@
         const ac = ensureAudio();
         if (!ac) return;
         const now = ac.currentTime;
-        // Two brisk comedic "glug-glug" pitch sweeps
         [0, 0.14].forEach((off, i) => {
           const osc = ac.createOscillator();
           const gain = ac.createGain();
@@ -1079,6 +1204,22 @@
           osc.start(now + off);
           osc.stop(now + off + 0.14);
         });
+      }
+
+      function playMeterPop(isCool = false) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isCool ? 520 : 300, now);
+        osc.frequency.exponentialRampToValueAtTime(isCool ? 780 : 620, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
       }
 
       function playFailSound(isOverflow) {
@@ -1113,7 +1254,7 @@
         }
       }
 
-      // --- Global Leaderboard (Firebase RTDB REST) ---
+      // --- Global Leaderboard (2 Separate Tables: scores_classic & scores_hardcore) ---
       const LB_BASE = (LEADERBOARD_URL || '').trim().replace(/\/+$/, '').replace(/\/scores.*\.json$/i, '');
       const LB_IS_CONSOLE_LINK = /console\.firebase\.google\.com/i.test(LB_BASE);
       const LB_ENABLED = /^https:\/\/.+/i.test(LB_BASE) && !LB_IS_CONSOLE_LINK;
@@ -1210,200 +1351,84 @@
         return idx >= 0 ? { rank: idx + 1, total: fetched.entries.length, best: targetScore } : null;
       }
 
-      // --- 8 Drinks (Alcoholic & 0.0%, Distinct Density, Foam & Drunk Impact) ---
+      // --- 8 Diverse Drinks ---
       const DRINKS = [
         {
-          id: 'lager',
-          name: 'Светлый Лагер',
-          abv: '4.8%',
-          abvNum: 4.8,
-          isZero: false,
-          foamTag: 'Пена: классика',
-          shape: 'pint',
-          liqTop: '#f5b82e',
-          liqBot: '#c9740c',
-          foamTop: '#fffdf7',
-          foamBot: '#f0e2c4',
-          streamCol: '#f7c143',
-          pourRate: 0.34,
-          foamRatio: 0.30,
-          foamInertia: 0.085,
-          settleTime: 0.56,
-          bubbleRate: 1.0
+          id: 'lager', name: 'Светлый Лагер', abv: '4.8%', abvNum: 4.8, isZero: false,
+          foamTag: 'Пена: классика', shape: 'pint',
+          liqTop: '#f5b82e', liqBot: '#c9740c', foamTop: '#fffdf7', foamBot: '#f0e2c4', streamCol: '#f7c143',
+          pourRate: 0.34, foamRatio: 0.30, foamInertia: 0.085, settleTime: 0.56, bubbleRate: 1.0
         },
         {
-          id: 'zero_pils',
-          name: 'Безалкогольное',
-          abv: '0.0%',
-          abvNum: 0,
-          isZero: true,
-          foamTag: 'Пена: лёгкая',
-          shape: 'pilsner',
-          liqTop: '#fde047',
-          liqBot: '#ca8a04',
-          foamTop: '#ffffff',
-          foamBot: '#f3f0e6',
-          streamCol: '#fde047',
-          pourRate: 0.39,
-          foamRatio: 0.24,
-          foamInertia: 0.065,
-          settleTime: 0.48,
-          bubbleRate: 1.4
+          id: 'zero_pils', name: 'Безалкогольное', abv: '0.0%', abvNum: 0, isZero: true,
+          foamTag: 'Пена: лёгкая', shape: 'pilsner',
+          liqTop: '#fde047', liqBot: '#ca8a04', foamTop: '#ffffff', foamBot: '#f3f0e6', streamCol: '#fde047',
+          pourRate: 0.39, foamRatio: 0.24, foamInertia: 0.065, settleTime: 0.48, bubbleRate: 1.4
         },
         {
-          id: 'stout',
-          name: 'Тёмный Стаут',
-          abv: '4.2%',
-          abvNum: 4.2,
-          isZero: false,
-          foamTag: 'Пена: густой крем',
-          shape: 'tulip_pint',
-          liqTop: '#2b1710',
-          liqBot: '#0d0705',
-          foamTop: '#f6ebd9',
-          foamBot: '#cbb08a',
-          streamCol: '#4a2b1c',
-          pourRate: 0.27,
-          foamRatio: 0.26,
-          foamInertia: 0.11,
-          settleTime: 0.72,
-          bubbleRate: 0.55
+          id: 'stout', name: 'Тёмный Стаут', abv: '4.2%', abvNum: 4.2, isZero: false,
+          foamTag: 'Пена: густой крем', shape: 'tulip_pint',
+          liqTop: '#2b1710', liqBot: '#0d0705', foamTop: '#f6ebd9', foamBot: '#cbb08a', streamCol: '#4a2b1c',
+          pourRate: 0.27, foamRatio: 0.26, foamInertia: 0.11, settleTime: 0.72, bubbleRate: 0.55
         },
         {
-          id: 'weizen',
-          name: 'Пшеничный Вайцен',
-          abv: '5.4%',
-          abvNum: 5.4,
-          isZero: false,
-          foamTag: 'Пена: ОГРОМНАЯ!',
-          shape: 'weizen',
-          liqTop: '#f59e0b',
-          liqBot: '#b45309',
-          foamTop: '#fffef9',
-          foamBot: '#ecd8b1',
-          streamCol: '#f59e0b',
-          pourRate: 0.32,
-          foamRatio: 0.52,
-          foamInertia: 0.165,
-          settleTime: 0.68,
-          bubbleRate: 1.3
+          id: 'weizen', name: 'Пшеничный Вайцен', abv: '5.4%', abvNum: 5.4, isZero: false,
+          foamTag: 'Пена: ОГРОМНАЯ!', shape: 'weizen',
+          liqTop: '#f59e0b', liqBot: '#b45309', foamTop: '#fffef9', foamBot: '#ecd8b1', streamCol: '#f59e0b',
+          pourRate: 0.32, foamRatio: 0.52, foamInertia: 0.165, settleTime: 0.68, bubbleRate: 1.3
         },
         {
-          id: 'ipa',
-          name: 'Крафтовый IPA',
-          abv: '6.8%',
-          abvNum: 6.8,
-          isZero: false,
-          foamTag: 'Пена: плотная',
-          shape: 'snifter',
-          liqTop: '#ea580c',
-          liqBot: '#9a3412',
-          foamTop: '#fff8ec',
-          foamBot: '#e7cba0',
-          streamCol: '#f97316',
-          pourRate: 0.35,
-          foamRatio: 0.34,
-          foamInertia: 0.10,
-          settleTime: 0.58,
-          bubbleRate: 1.05
+          id: 'ipa', name: 'Крафтовый IPA', abv: '6.8%', abvNum: 6.8, isZero: false,
+          foamTag: 'Пена: плотная', shape: 'snifter',
+          liqTop: '#ea580c', liqBot: '#9a3412', foamTop: '#fff8ec', foamBot: '#e7cba0', streamCol: '#f97316',
+          pourRate: 0.35, foamRatio: 0.34, foamInertia: 0.10, settleTime: 0.58, bubbleRate: 1.05
         },
         {
-          id: 'kriek',
-          name: 'Вишнёвый Крик',
-          abv: '3.5%',
-          abvNum: 3.5,
-          isZero: false,
-          foamTag: 'Пена: розовая',
-          shape: 'chalice',
-          liqTop: '#e11d48',
-          liqBot: '#7f1d1d',
-          foamTop: '#ffe4ea',
-          foamBot: '#f9a8ba',
-          streamCol: '#f43f5e',
-          pourRate: 0.36,
-          foamRatio: 0.32,
-          foamInertia: 0.09,
-          settleTime: 0.55,
-          bubbleRate: 1.2
+          id: 'kriek', name: 'Вишнёвый Крик', abv: '3.5%', abvNum: 3.5, isZero: false,
+          foamTag: 'Пена: розовая', shape: 'chalice',
+          liqTop: '#e11d48', liqBot: '#7f1d1d', foamTop: '#ffe4ea', foamBot: '#f9a8ba', streamCol: '#f43f5e',
+          pourRate: 0.36, foamRatio: 0.32, foamInertia: 0.09, settleTime: 0.55, bubbleRate: 1.2
         },
         {
-          id: 'radler',
-          name: 'Радлер Лимон',
-          abv: '0.0%',
-          abvNum: 0,
-          isZero: true,
-          foamTag: 'Пена: почти нет',
-          shape: 'straight',
-          liqTop: '#fef08a',
-          liqBot: '#eab308',
-          foamTop: '#ffffff',
-          foamBot: '#fef9c3',
-          streamCol: '#fef08a',
-          pourRate: 0.43,
-          foamRatio: 0.11,
-          foamInertia: 0.028,
-          settleTime: 0.40,
-          bubbleRate: 1.45
+          id: 'radler', name: 'Радлер Лимон', abv: '0.0%', abvNum: 0, isZero: true,
+          foamTag: 'Пена: почти нет', shape: 'straight',
+          liqTop: '#fef08a', liqBot: '#eab308', foamTop: '#ffffff', foamBot: '#fef9c3', streamCol: '#fef08a',
+          pourRate: 0.43, foamRatio: 0.11, foamInertia: 0.028, settleTime: 0.40, bubbleRate: 1.45
         },
         {
-          id: 'kvass',
-          name: 'Бочковой Квас',
-          abv: '0.0%',
-          abvNum: 0,
-          isZero: true,
-          foamTag: 'Пена: бурная!',
-          shape: 'mug',
-          liqTop: '#78350f',
-          liqBot: '#331505',
-          foamTop: '#f5e1c0',
-          foamBot: '#c89b65',
-          streamCol: '#92400e',
-          pourRate: 0.34,
-          foamRatio: 0.46,
-          foamInertia: 0.155,
-          settleTime: 0.65,
-          bubbleRate: 1.65
+          id: 'kvass', name: 'Бочковой Квас', abv: '0.0%', abvNum: 0, isZero: true,
+          foamTag: 'Пена: бурная!', shape: 'mug',
+          liqTop: '#78350f', liqBot: '#331505', foamTop: '#f5e1c0', foamBot: '#c89b65', streamCol: '#92400e',
+          pourRate: 0.34, foamRatio: 0.46, foamInertia: 0.155, settleTime: 0.65, bubbleRate: 1.65
         }
       ];
 
-      // --- Canvas & Offscreen Caches (CPU/Battery Optimization!) ---
+      // --- Canvas & Offscreen Caches (Zero Per-Frame Background Cost!) ---
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d', { alpha: false });
       const wrap = document.getElementById('stage-wrap');
 
-      // Static bar background cache (rendered ONLY on resize or theme switch!)
       const bgCache = document.createElement('canvas');
       const bgCtx = bgCache.getContext('2d', { alpha: false });
 
-      // Drunk vignette overlay cache (rendered ONLY on resize!)
       const vigCache = document.createElement('canvas');
       const vigCtx = vigCache.getContext('2d');
 
       let W = 400, H = 720, DPR = 1;
       let counterY = 560;
-      let tapBarY = 170;
+      let tapBarY = 165;
 
-      // Cached glass geometry & Path2D (rebuilt only on resize or new round)
       let geom = { cx: 200, topY: 220, botY: 540, w: 150, h: 250 };
       let cachedGlassPath = null;
-      let cachedGlassShape = '';
       let cachedLiqGrad = null;
       let cachedFoamGrad = null;
-
-      const bgBottles = Array.from({ length: 11 }, (_, i) => ({
-        xNorm: 0.07 + i * 0.086 + ((i * 37) % 10 - 5) * 0.003,
-        h: 46 + (i % 3) * 12,
-        w: 16 + (i % 2) * 5,
-        colDark: ['#3b5e2b', '#7c3f1c', '#6e1d2a', '#2d4a5a', '#8c5e1a'][i % 5],
-        colLight: ['#65a30d', '#d97706', '#be123c', '#0284c7', '#ca8a04'][i % 5]
-      }));
 
       function clamp(v, lo, hi) {
         return Math.max(lo, Math.min(hi, v));
       }
 
+      // Draw rich, cozy Irish Pub wall (bartender, bunting flags of beer nations/regions, posters, barrels, lamps) ONCE into cache!
       function rebuildBgCache() {
-        // Extra bleed padding so camera sway in drunk mode never reveals black borders!
         const bleed = 36;
         const cw = W + bleed * 2;
         const ch = H + bleed * 2;
@@ -1411,99 +1436,400 @@
         bgCache.height = Math.floor(ch * DPR);
         bgCtx.setTransform(DPR, 0, 0, DPR, bleed * DPR, bleed * DPR);
 
-        const isLight = theme === 'light';
+        const c = bgCtx;
 
-        // Wall gradient
-        const wallGrad = bgCtx.createLinearGradient(0, -bleed, 0, counterY);
-        if (!isLight) {
-          wallGrad.addColorStop(0, '#120d0a');
-          wallGrad.addColorStop(0.45, '#1e1610');
-          wallGrad.addColorStop(1, '#2b1c12');
-        } else {
-          wallGrad.addColorStop(0, '#dfd0b8');
-          wallGrad.addColorStop(0.55, '#f2e8d5');
-          wallGrad.addColorStop(1, '#e4d1b3');
+        // 1. Deep Irish Pub wall gradient (espresso + dark forest green warmth)
+        const wallGrad = c.createLinearGradient(0, -bleed, 0, counterY);
+        wallGrad.addColorStop(0, '#110b08');
+        wallGrad.addColorStop(0.35, '#19261d');
+        wallGrad.addColorStop(0.72, '#1c2b21');
+        wallGrad.addColorStop(1, '#261810');
+        c.fillStyle = wallGrad;
+        c.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+        // Subtle vertical wood wall beams
+        c.fillStyle = 'rgba(18, 11, 7, 0.42)';
+        const beamCols = [0.02, 0.32, 0.68, 0.98];
+        for (let i = 0; i < beamCols.length; i++) {
+          c.fillRect(W * beamCols[i] - 7, -bleed, 14, counterY + bleed);
         }
-        bgCtx.fillStyle = wallGrad;
-        bgCtx.fillRect(-bleed, -bleed, cw, counterY + bleed);
 
-        // Warm overhead pub lamp glow
-        const lampGlow = bgCtx.createRadialGradient(W * 0.5, tapBarY - 20, 15, W * 0.5, counterY * 0.55, W * 0.85);
-        if (!isLight) {
-          lampGlow.addColorStop(0, 'rgba(245, 178, 66, 0.22)');
-          lampGlow.addColorStop(0.5, 'rgba(205, 120, 35, 0.08)');
-          lampGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        } else {
-          lampGlow.addColorStop(0, 'rgba(255, 252, 235, 0.72)');
-          lampGlow.addColorStop(0.6, 'rgba(255, 238, 195, 0.22)');
-          lampGlow.addColorStop(1, 'rgba(255, 238, 195, 0)');
+        // Warm overhead pub lamp cones
+        const lampXs = [W * 0.2, W * 0.8];
+        for (let i = 0; i < lampXs.length; i++) {
+          const lx = lampXs[i];
+          const ly = tapBarY - 34;
+          const cone = c.createRadialGradient(lx, ly + 8, 6, lx, ly + 90, W * 0.45);
+          cone.addColorStop(0, 'rgba(255, 200, 95, 0.24)');
+          cone.addColorStop(0.55, 'rgba(220, 130, 40, 0.08)');
+          cone.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          c.fillStyle = cone;
+          c.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+          // Hanging cord & brass lamp shade
+          c.strokeStyle = '#1b120c';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(lx, -bleed);
+          c.lineTo(lx, ly - 10);
+          c.stroke();
+
+          c.fillStyle = '#3d2817';
+          c.beginPath();
+          c.moveTo(lx - 18, ly + 2);
+          c.quadraticCurveTo(lx, ly - 18, lx + 18, ly + 2);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = '#b68938';
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          c.fillStyle = '#fde68a';
+          c.beginPath();
+          c.arc(lx, ly + 2, 5.5, 0, Math.PI);
+          c.fill();
         }
-        bgCtx.fillStyle = lampGlow;
-        bgCtx.fillRect(-bleed, -bleed, cw, counterY + bleed);
 
-        // Wainscot / Wood paneling
-        if (!isLight) {
-          bgCtx.fillStyle = 'rgba(16, 62, 42, 0.34)';
-          bgCtx.fillRect(-bleed, counterY - 120, cw, 120);
-          bgCtx.fillStyle = 'rgba(212, 165, 68, 0.24)';
-          bgCtx.fillRect(-bleed, counterY - 122, cw, 2);
-        } else {
-          bgCtx.strokeStyle = 'rgba(145, 102, 56, 0.12)';
-          bgCtx.lineWidth = 1.5;
-          for (let x = -bleed; x < W + bleed; x += 48) {
-            bgCtx.beginPath();
-            bgCtx.moveTo(x, -bleed);
-            bgCtx.lineTo(x, counterY);
-            bgCtx.stroke();
+        // Central spotlight behind glass so foam pops sharply
+        const centerGlow = c.createRadialGradient(W * 0.5, counterY - 120, 18, W * 0.5, counterY - 120, W * 0.55);
+        centerGlow.addColorStop(0, 'rgba(245, 178, 66, 0.16)');
+        centerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = centerGlow;
+        c.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+        // 2. Festive Bunting Garland of Classic Beer Region/Country Flags (copyright-free!)
+        // Bavaria (blue/white), Ireland (green/white/orange), Belgium (black/yellow/red), Czechia (white/red/blue), Germany (black/red/gold)
+        const flagStyles = ['bavaria', 'ireland', 'germany', 'belgium', 'czech'];
+        const ropeY0 = tapBarY - 22;
+        const ropeSag = 26;
+        c.strokeStyle = 'rgba(235, 200, 145, 0.55)';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-10, ropeY0);
+        c.quadraticCurveTo(W * 0.5, ropeY0 + ropeSag * 2, W + 10, ropeY0);
+        c.stroke();
+
+        const flagCount = 9;
+        for (let i = 0; i < flagCount; i++) {
+          const t = (i + 0.5) / flagCount;
+          const fx = -10 + (W + 20) * t;
+          const fy = ropeY0 + 4 * ropeSag * t * (1 - t);
+          const slope = (4 * ropeSag * (1 - 2 * t)) / (W + 20);
+          const fw = clamp(W * 0.068, 22, 32);
+          const fh = fw * 1.15;
+          const style = flagStyles[i % flagStyles.length];
+
+          c.save();
+          c.translate(fx, fy);
+          c.rotate(Math.atan(slope));
+          c.beginPath();
+          c.moveTo(-fw * 0.5, 0);
+          c.lineTo(fw * 0.5, 0);
+          c.lineTo(0, fh);
+          c.closePath();
+          c.clip();
+
+          if (style === 'bavaria') {
+            c.fillStyle = '#ffffff';
+            c.fillRect(-fw, 0, fw * 2, fh);
+            c.fillStyle = '#1d8cf8';
+            for (let r = -2; r <= 3; r++) {
+              c.beginPath();
+              c.moveTo(-fw, r * 9);
+              c.lineTo(fw, r * 9 - 14);
+              c.lineTo(fw, r * 9 - 9);
+              c.lineTo(-fw, r * 9 + 5);
+              c.closePath();
+              c.fill();
+            }
+          } else if (style === 'ireland') {
+            c.fillStyle = '#16a34a'; c.fillRect(-fw * 0.5, 0, fw / 3, fh);
+            c.fillStyle = '#ffffff'; c.fillRect(-fw * 0.5 + fw / 3, 0, fw / 3, fh);
+            c.fillStyle = '#f97316'; c.fillRect(-fw * 0.5 + (2 * fw) / 3, 0, fw / 3 + 1, fh);
+          } else if (style === 'germany') {
+            c.fillStyle = '#18181b'; c.fillRect(-fw * 0.5, 0, fw, fh * 0.34);
+            c.fillStyle = '#dc2626'; c.fillRect(-fw * 0.5, fh * 0.34, fw, fh * 0.33);
+            c.fillStyle = '#facc15'; c.fillRect(-fw * 0.5, fh * 0.67, fw, fh * 0.35);
+          } else if (style === 'belgium') {
+            c.fillStyle = '#18181b'; c.fillRect(-fw * 0.5, 0, fw / 3, fh);
+            c.fillStyle = '#facc15'; c.fillRect(-fw * 0.5 + fw / 3, 0, fw / 3, fh);
+            c.fillStyle = '#dc2626'; c.fillRect(-fw * 0.5 + (2 * fw) / 3, 0, fw / 3 + 1, fh);
+          } else {
+            c.fillStyle = '#ffffff'; c.fillRect(-fw * 0.5, 0, fw, fh * 0.5);
+            c.fillStyle = '#dc2626'; c.fillRect(-fw * 0.5, fh * 0.5, fw, fh * 0.5);
+            c.fillStyle = '#1d4ed8';
+            c.beginPath(); c.moveTo(-fw * 0.5, 0); c.lineTo(0, fh * 0.5); c.lineTo(-fw * 0.5, fh); c.closePath(); c.fill();
           }
+
+          c.restore();
+          // Flag border
+          c.save();
+          c.translate(fx, fy);
+          c.rotate(Math.atan(slope));
+          c.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+          c.lineWidth = 1;
+          c.beginPath();
+          c.moveTo(-fw * 0.5, 0);
+          c.lineTo(fw * 0.5, 0);
+          c.lineTo(0, fh);
+          c.closePath();
+          c.stroke();
+          c.restore();
         }
 
-        // Back-bar bottles silhouette
-        const shelfY = counterY - 125;
-        bgCtx.save();
-        bgCtx.globalAlpha = isLight ? 0.26 : 0.32;
-        for (let i = 0; i < bgBottles.length; i++) {
-          const bt = bgBottles[i];
-          const bx = bt.xNorm * W;
-          bgCtx.fillStyle = isLight ? bt.colLight : bt.colDark;
-          bgCtx.beginPath();
-          bgCtx.roundRect(bx - bt.w * 0.5, shelfY - bt.h, bt.w, bt.h, [6, 6, 2, 2]);
-          bgCtx.fill();
-          bgCtx.fillRect(bx - bt.w * 0.22, shelfY - bt.h - 14, bt.w * 0.44, 15);
+        // 3. Vintage Framed Posters & Pub Shield (Original, copyright-free art!)
+        const posterY = tapBarY + 34;
+
+        // Left framed poster: Vintage Hop & Mug Craft Poster
+        const lpW = clamp(W * 0.21, 66, 92);
+        const lpH = lpW * 1.24;
+        const lpX = W * 0.045;
+        c.save();
+        c.fillStyle = '#2c1b10';
+        c.beginPath();
+        c.roundRect(lpX - 4, posterY - 4, lpW + 8, lpH + 8, 6);
+        c.fill();
+        c.strokeStyle = '#9c7330';
+        c.lineWidth = 1.5;
+        c.stroke();
+        // Parchment inside
+        c.fillStyle = '#d6be93';
+        c.fillRect(lpX, posterY, lpW, lpH);
+        c.fillStyle = '#2b1b12';
+        c.fillRect(lpX + 4, posterY + 4, lpW - 8, lpH - 8);
+        c.fillStyle = '#d6be93';
+        c.fillRect(lpX + 6, posterY + 6, lpW - 12, lpH - 12);
+        // Little beer mug icon on poster
+        const pmx = lpX + lpW * 0.5;
+        const pmy = posterY + lpH * 0.48;
+        c.fillStyle = '#b45309';
+        c.fillRect(pmx - 10, pmy - 8, 20, 22);
+        c.fillStyle = '#fffbeb';
+        c.beginPath();
+        c.arc(pmx - 5, pmy - 10, 6, 0, Math.PI * 2);
+        c.arc(pmx + 4, pmy - 11, 6.5, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#2b1b12';
+        c.font = '900 8px sans-serif';
+        c.textAlign = 'center';
+        c.fillText('CRAFT', pmx, posterY + 18);
+        c.fillText('EST. 1894', pmx, posterY + lpH - 10);
+        c.restore();
+
+        // Right neon/vintage sign: Warm "PUB" wooden plaque + dartboard
+        const rpX = W * 0.75;
+        const rpW = clamp(W * 0.21, 68, 92);
+        c.save();
+        // Small classic dartboard on right wall
+        const dbX = rpX + rpW * 0.52;
+        const dbY = posterY + 34;
+        const dbR = clamp(W * 0.075, 24, 34);
+        c.fillStyle = '#181412';
+        c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.fill();
+        for (let s = 0; s < 12; s++) {
+          const a0 = (s / 12) * Math.PI * 2;
+          const a1 = ((s + 1) / 12) * Math.PI * 2;
+          c.fillStyle = s % 2 === 0 ? '#166534' : '#991b1b';
+          c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.84, a0, a1); c.closePath(); c.fill();
+          c.fillStyle = s % 2 === 0 ? '#26211e' : '#d6c3a3';
+          c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.72, a0, a1); c.closePath(); c.fill();
         }
-        bgCtx.restore();
+        c.fillStyle = '#dc2626';
+        c.beginPath(); c.arc(dbX, dbY, dbR * 0.16, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#9c7330';
+        c.lineWidth = 2;
+        c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.stroke();
+
+        // Wooden "OPEN" / "PUB" badge right below dartboard
+        const sgY = dbY + dbR + 14;
+        c.fillStyle = '#29170d';
+        c.beginPath(); c.roundRect(dbX - 30, sgY, 60, 22, 6); c.fill();
+        c.strokeStyle = '#f59e0b';
+        c.lineWidth = 1.5;
+        c.stroke();
+        c.fillStyle = '#fde68a';
+        c.font = '900 10px sans-serif';
+        c.textAlign = 'center';
+        c.fillText('★ PUB ★', dbX, sgY + 14.5);
+        c.restore();
+
+        // 4. Lower Back-Bar Wainscoting + Bottle Shelf + Oak Barrels
+        const shelfY = counterY - 122;
+        c.fillStyle = 'rgba(20, 46, 33, 0.55)';
+        c.fillRect(-bleed, shelfY, cw, counterY - shelfY);
+        c.fillStyle = 'rgba(180, 134, 52, 0.32)';
+        c.fillRect(-bleed, shelfY - 2, cw, 2);
+
+        // Bottles along back shelf
+        const bottleCols = ['#3f6212', '#9a3412', '#881337', '#1e3a5f', '#a16207'];
+        c.save();
+        c.globalAlpha = 0.55;
+        for (let i = 0; i < 10; i++) {
+          const bx = W * (0.06 + i * 0.098);
+          // Skip right behind bartender on left-center
+          if (Math.abs(bx - W * 0.21) < 34) continue;
+          const bh = 38 + (i % 3) * 10;
+          const bw = 13 + (i % 2) * 4;
+          c.fillStyle = bottleCols[i % bottleCols.length];
+          c.beginPath();
+          c.roundRect(bx - bw * 0.5, shelfY - bh, bw, bh, [5, 5, 2, 2]);
+          c.fill();
+          c.fillRect(bx - bw * 0.22, shelfY - bh - 12, bw * 0.44, 13);
+          // Label stripe
+          c.fillStyle = 'rgba(255, 240, 200, 0.45)';
+          c.fillRect(bx - bw * 0.4, shelfY - bh * 0.55, bw * 0.8, 9);
+        }
+        c.restore();
 
         // Shelf plank
-        bgCtx.fillStyle = isLight ? '#c29c72' : '#332014';
-        bgCtx.fillRect(-bleed, shelfY, cw, 8);
+        c.fillStyle = '#382214';
+        c.fillRect(-bleed, shelfY, cw, 8);
+        c.fillStyle = 'rgba(245, 195, 110, 0.22)';
+        c.fillRect(-bleed, shelfY, cw, 1.5);
 
-        // Wooden Bar Counter
-        const woodGrad = bgCtx.createLinearGradient(0, counterY, 0, H + bleed);
-        if (!isLight) {
-          woodGrad.addColorStop(0, '#5a3822');
-          woodGrad.addColorStop(0.12, '#3d2415');
-          woodGrad.addColorStop(1, '#1a0f09');
-        } else {
-          woodGrad.addColorStop(0, '#d2ab7e');
-          woodGrad.addColorStop(0.14, '#b88b5b');
-          woodGrad.addColorStop(1, '#8c6239');
-        }
-        bgCtx.fillStyle = woodGrad;
-        bgCtx.fillRect(-bleed, counterY, cw, H - counterY + bleed);
+        // Cozy Oak Barrel on right corner behind counter
+        const barX = W * 0.88;
+        const barY = counterY - 46;
+        c.save();
+        c.fillStyle = '#4a2b17';
+        c.beginPath();
+        c.ellipse(barX, barY, 34, 46, 0, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#2a160b';
+        c.lineWidth = 2;
+        c.stroke();
+        // Iron barrel hoops
+        c.strokeStyle = '#52525b';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(barX - 31, barY - 20); c.lineTo(barX + 31, barY - 20);
+        c.moveTo(barX - 31, barY + 18); c.lineTo(barX + 31, barY + 18);
+        c.stroke();
+        c.restore();
 
-        bgCtx.fillStyle = isLight ? 'rgba(255, 250, 235, 0.55)' : 'rgba(245, 195, 110, 0.28)';
-        bgCtx.fillRect(-bleed, counterY, cw, 3);
+        // 5. Friendly Cartoon Bartender standing behind the left side of the bar!
+        const bmX = W * 0.20;
+        const bmY = counterY - 4;
+        c.save();
+        c.translate(bmX, bmY);
+        const bScale = clamp(W / 410, 0.78, 1.05);
+        c.scale(bScale, bScale);
 
-        // Metallic drip tray
+        // Torso (white rolled-sleeve shirt)
+        c.fillStyle = '#e7e0d3';
+        c.beginPath();
+        c.roundRect(-28, -54, 56, 56, [18, 18, 4, 4]);
+        c.fill();
+
+        // Brown bartender apron + straps
+        c.fillStyle = '#5c3317';
+        c.beginPath();
+        c.roundRect(-21, -44, 42, 46, [6, 6, 2, 2]);
+        c.fill();
+        c.strokeStyle = '#3f220e';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(-14, -52); c.lineTo(-14, -40);
+        c.moveTo(14, -52);  c.lineTo(14, -40);
+        c.stroke();
+        // Little bow-tie
+        c.fillStyle = '#b91c1c';
+        c.beginPath();
+        c.moveTo(-8, -53); c.lineTo(0, -49); c.lineTo(-8, -45);
+        c.moveTo(8, -53);  c.lineTo(0, -49); c.lineTo(8, -45);
+        c.fill();
+
+        // Neck & head
+        c.fillStyle = '#f1b892';
+        c.fillRect(-7, -64, 14, 14);
+        c.beginPath();
+        c.ellipse(0, -76, 17, 19, 0, 0, Math.PI * 2);
+        c.fill();
+        // Ears
+        c.beginPath();
+        c.arc(-16, -75, 4.5, 0, Math.PI * 2);
+        c.arc(16, -75, 4.5, 0, Math.PI * 2);
+        c.fill();
+        // Warm rosy cheeks
+        c.fillStyle = 'rgba(225, 90, 75, 0.25)';
+        c.beginPath();
+        c.arc(-9, -71, 4, 0, Math.PI * 2);
+        c.arc(9, -71, 4, 0, Math.PI * 2);
+        c.fill();
+        // Hair
+        c.fillStyle = '#4a2915';
+        c.beginPath();
+        c.arc(0, -82, 18, Math.PI * 0.95, Math.PI * 2.05);
+        c.quadraticCurveTo(10, -96, -4, -95);
+        c.quadraticCurveTo(-18, -94, -18, -80);
+        c.fill();
+        // Eyes
+        c.fillStyle = '#1c120c';
+        c.beginPath();
+        c.arc(-6, -78, 2.2, 0, Math.PI * 2);
+        c.arc(6, -78, 2.2, 0, Math.PI * 2);
+        c.fill();
+        // Classic handlebar bartender mustache + friendly smile
+        c.fillStyle = '#4a2915';
+        c.beginPath();
+        c.moveTo(0, -70);
+        c.quadraticCurveTo(-8, -74, -13, -68);
+        c.quadraticCurveTo(-6, -65, 0, -68);
+        c.quadraticCurveTo(6, -65, 13, -68);
+        c.quadraticCurveTo(8, -74, 0, -70);
+        c.fill();
+        c.strokeStyle = '#7c2d12';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.arc(0, -67, 5, 0.2, Math.PI - 0.2);
+        c.stroke();
+
+        // Hands resting on counter / holding towel
+        c.fillStyle = '#f1b892';
+        c.beginPath();
+        c.arc(-23, -10, 7, 0, Math.PI * 2);
+        c.arc(24, -12, 7, 0, Math.PI * 2);
+        c.fill();
+        // Folded white bar towel on left forearm
+        c.fillStyle = '#f8fafc';
+        c.beginPath();
+        c.roundRect(-30, -24, 14, 22, 4);
+        c.fill();
+
+        c.restore();
+
+        // Subtle dark veil behind the central glass area so foreground stays super readable
+        const focusMask = c.createRadialGradient(W * 0.5, counterY - 125, W * 0.14, W * 0.5, counterY - 125, W * 0.42);
+        focusMask.addColorStop(0, 'rgba(12, 8, 5, 0.25)');
+        focusMask.addColorStop(1, 'rgba(12, 8, 5, 0)');
+        c.fillStyle = focusMask;
+        c.fillRect(-bleed, -bleed, cw, counterY + bleed);
+
+        // 6. Heavy Wooden Bar Counter Surface
+        const woodGrad = c.createLinearGradient(0, counterY, 0, H + bleed);
+        woodGrad.addColorStop(0, '#633c23');
+        woodGrad.addColorStop(0.09, '#442716');
+        woodGrad.addColorStop(0.22, '#2b170d');
+        woodGrad.addColorStop(1, '#140b06');
+        c.fillStyle = woodGrad;
+        c.fillRect(-bleed, counterY, cw, H - counterY + bleed);
+
+        // Brass counter lip highlight
+        c.fillStyle = 'rgba(245, 195, 110, 0.34)';
+        c.fillRect(-bleed, counterY, cw, 3);
+        c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        c.fillRect(-bleed, counterY + 18, cw, 4);
+
+        // Metallic drip tray under glass
         const trayW = W * 0.54;
         const trayX = (W - trayW) * 0.5;
-        bgCtx.fillStyle = isLight ? '#94a3b8' : '#2c2b29';
-        bgCtx.beginPath();
-        bgCtx.roundRect(trayX, counterY - 5, trayW, 12, 5);
-        bgCtx.fill();
-        bgCtx.strokeStyle = isLight ? '#e2e8f0' : 'rgba(255, 220, 150, 0.25)';
-        bgCtx.lineWidth = 1.2;
-        bgCtx.stroke();
+        c.fillStyle = '#292725';
+        c.beginPath();
+        c.roundRect(trayX, counterY - 5, trayW, 12, 5);
+        c.fill();
+        c.strokeStyle = 'rgba(255, 220, 150, 0.28)';
+        c.lineWidth = 1.2;
+        c.stroke();
       }
 
       function rebuildVignetteCache() {
@@ -1513,22 +1839,21 @@
         const vh = vigCache.height;
         vigCtx.clearRect(0, 0, vw, vh);
         const rad = Math.hypot(vw * 0.5, vh * 0.5);
-        const grad = vigCtx.createRadialGradient(vw * 0.5, vh * 0.48, rad * 0.28, vw * 0.5, vh * 0.48, rad);
+        const grad = vigCtx.createRadialGradient(vw * 0.5, vh * 0.45, rad * 0.26, vw * 0.5, vh * 0.45, rad);
         grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        grad.addColorStop(0.62, 'rgba(42, 16, 48, 0.28)');
-        grad.addColorStop(1, 'rgba(18, 6, 22, 0.82)');
+        grad.addColorStop(0.60, 'rgba(42, 16, 48, 0.30)');
+        grad.addColorStop(1, 'rgba(14, 5, 18, 0.84)');
         vigCtx.fillStyle = grad;
         vigCtx.fillRect(0, 0, vw, vh);
       }
 
       function updateGlassGeometry() {
         const availH = counterY - tapBarY;
-        const gH = clamp(availH * 0.62, 148, 290);
-        const gW = clamp(Math.min(W * 0.44, gH * 0.62), 118, 178);
+        const gH = clamp(availH * 0.64, 138, 278);
+        const gW = clamp(Math.min(W * 0.44, gH * 0.62), 114, 174);
         const botY = counterY - 12;
         const topY = botY - gH;
         geom = { cx: W * 0.5, topY, botY, w: gW, h: gH };
-        cachedGlassShape = '';
         if (glass) rebuildGlassCache(glass.drink);
       }
 
@@ -1581,9 +1906,7 @@
       }
 
       function rebuildGlassCache(drink) {
-        // Local coordinates centered at (0, 0) so we can cheaply translate for slide / double-vision!
         cachedGlassPath = buildGlassPath(0, geom.topY, geom.botY, geom.w, geom.h, drink.shape);
-        cachedGlassShape = drink.shape;
         const innerBotY = geom.botY - 8;
         cachedLiqGrad = ctx.createLinearGradient(0, geom.topY, 0, innerBotY);
         cachedLiqGrad.addColorStop(0, drink.liqTop);
@@ -1602,9 +1925,11 @@
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-        const bottomReserve = Math.max(106, safeBottomPx + 98);
+        // Give clean room on the bar front panel for Pour Button (+ Drunk Meter in hardcore mode)
+        const baseReserve = gameMode === 'hardcore' ? 168 : 102;
+        const bottomReserve = Math.max(baseReserve, safeBottomPx + baseReserve - 8);
         counterY = H - bottomReserve;
-        tapBarY = Math.max(122, safeTopPx + 114);
+        tapBarY = Math.max(120, safeTopPx + 114);
 
         rebuildBgCache();
         rebuildVignetteCache();
@@ -1623,10 +1948,13 @@
       let phaseTimer = 0;
       let slideOffset = 0;
 
-      // "В стельку" intoxication state (0.0 -> 4.0+ promille)
+      // "В стельку" intoxication state
       let promille = 0;
-      let drunkVis = 0; // smoothly interpolated visual intensity (0..1)
-      let drinkLift = 0; // 0..1 glass tilt-up animation while "drinking"
+      let displayPromille = 0;
+      let drunkVis = 0;
+      let drinkLift = 0;
+      let meterBumpTimer = null;
+      let meterDeltaTimer = null;
 
       let glass = null;
       const particles = [];
@@ -1635,15 +1963,16 @@
       // --- UI Refs ---
       const scoreEl = document.getElementById('scoreEl');
       const hudBestEl = document.getElementById('hudBestEl');
-      const drunkPill = document.getElementById('drunkPill');
-      const promilleEl = document.getElementById('promilleEl');
       const drinkNameEl = document.getElementById('drinkNameEl');
       const drinkAbvEl = document.getElementById('drinkAbvEl');
       const drinkFoamEl = document.getElementById('drinkFoamEl');
 
+      const drunkMeter = document.getElementById('drunkMeter');
+      const dmDelta = document.getElementById('dmDelta');
+      const dmStatus = document.getElementById('dmStatus');
+      const promilleEl = document.getElementById('promilleEl');
+      const dmFill = document.getElementById('dmFill');
       const btnPour = document.getElementById('btnPour');
-      const btnPourLabel = document.getElementById('btnPourLabel');
-      const btnPourSub = document.getElementById('btnPourSub');
 
       const startOverlay = document.getElementById('startOverlay');
       const overOverlay = document.getElementById('overOverlay');
@@ -1656,9 +1985,6 @@
 
       const modeClassicBtn = document.getElementById('modeClassicBtn');
       const modeDrunkBtn = document.getElementById('modeDrunkBtn');
-      const pickDark = document.getElementById('pickDark');
-      const pickLight = document.getElementById('pickLight');
-      const themeBtn = document.getElementById('themeBtn');
       const soundBtn = document.getElementById('soundBtn');
       const vibroBtn = document.getElementById('vibroBtn');
       const menuBtn = document.getElementById('menuBtn');
@@ -1672,13 +1998,71 @@
       const lbMeName = document.getElementById('lbMeName');
       const lbMeScore = document.getElementById('lbMeScore');
 
+      function getDrunkStatusText(p) {
+        if (p < 0.3) return 'Трезв как стёклышко';
+        if (p < 1.0) return 'Слегка навеселе';
+        if (p < 1.8) return 'Уже шумит в ушах';
+        if (p < 2.6) return 'В стельку!';
+        if (p < 3.4) return 'Пошли вертолёты!';
+        return 'Легенда паба!';
+      }
+
+      function animateDrunkMeter(deltaVal, isCool) {
+        dmDelta.textContent = isCool ? `${deltaVal.toFixed(1)}‰ 💧` : `+${deltaVal.toFixed(1)}‰ 🥴`;
+        dmDelta.classList.toggle('cool', isCool);
+        dmDelta.classList.remove('show');
+        void dmDelta.offsetWidth; // trigger pop reflow
+        dmDelta.classList.add('show');
+
+        drunkMeter.classList.remove('bump', 'bump-cool');
+        void drunkMeter.offsetWidth;
+        drunkMeter.classList.add(isCool ? 'bump-cool' : 'bump');
+
+        playMeterPop(isCool);
+        haptic(isCool ? 'light' : 'medium');
+
+        clearTimeout(meterBumpTimer);
+        meterBumpTimer = setTimeout(() => {
+          drunkMeter.classList.remove('bump', 'bump-cool');
+        }, 320);
+
+        clearTimeout(meterDeltaTimer);
+        meterDeltaTimer = setTimeout(() => {
+          dmDelta.classList.remove('show');
+        }, 1050);
+
+        // Smooth counter roll up/down to target promille
+        const startVal = displayPromille;
+        const endVal = promille;
+        const startTs = performance.now();
+        const dur = 360;
+        function stepRoll(now) {
+          const t = clamp((now - startTs) / dur, 0, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          displayPromille = startVal + (endVal - startVal) * eased;
+          promilleEl.textContent = displayPromille.toFixed(1);
+          dmFill.style.width = `${clamp((displayPromille / 3.6) * 100, 0, 100).toFixed(1)}%`;
+          dmStatus.textContent = getDrunkStatusText(displayPromille);
+          if (t < 1) requestAnimationFrame(stepRoll);
+        }
+        requestAnimationFrame(stepRoll);
+      }
+
+      function syncDrunkMeterInstant() {
+        const isDrunk = gameMode === 'hardcore';
+        drunkMeter.classList.toggle('visible', isDrunk);
+        btnPour.classList.toggle('drunk-mode', isDrunk);
+        displayPromille = promille;
+        promilleEl.textContent = promille.toFixed(1);
+        dmFill.style.width = `${clamp((promille / 3.6) * 100, 0, 100).toFixed(1)}%`;
+        dmStatus.textContent = getDrunkStatusText(promille);
+      }
+
       // --- Glass Creation ---
       function pickDrink(prevId) {
         if (roundIndex === 0) {
-          // In "В стельку" always start with alcoholic beer so drunk effects kick in immediately on round 2!
           return gameMode === 'hardcore' ? DRINKS[0] : DRINKS[Math.random() < 0.7 ? 0 : 1];
         }
-        // In "В стельку" mode, 0.0% drinks appear slightly rarer (~22%) as a brief breather
         let pool = DRINKS.filter(d => d.id !== prevId);
         if (gameMode === 'hardcore') {
           const wantZero = promille >= 1.0 && Math.random() < 0.22;
@@ -1707,7 +2091,7 @@
           pouring: false,
           released: false,
           settleTimer: 0,
-          status: 'ready', // 'ready' | 'pouring' | 'settling' | 'ok' | 'bullseye' | 'overflow' | 'underfill'
+          status: 'ready',
           zoneMin,
           zoneMax,
           tapAngle: 0,
@@ -1737,17 +2121,6 @@
           ? 'Передышка 0.0% (-0.2‰)'
           : glass.drink.foamTag;
 
-        btnPour.classList.toggle('drunk-mode', gameMode === 'hardcore');
-        if (gameMode === 'hardcore') {
-          btnPourLabel.textContent = promille >= 1.6 ? '🥴 ДЕРЖИ КРАН!' : '🍺 ДЕРЖИ — НАЛИВАЙ';
-          btnPourSub.textContent = promille >= 0.5
-            ? 'Поток плавает — держи фокус!'
-            : 'Налил — выпил. Дальше будет сложнее';
-        } else {
-          btnPourLabel.textContent = '🍺 ДЕРЖИ — НАЛИВАЙ';
-          btnPourSub.textContent = 'Отпусти заранее — пена дойдёт сама';
-        }
-
         syncButtonVisual();
         roundPhase = 'slideIn';
         phaseTimer = 0.26;
@@ -1763,11 +2136,6 @@
       function updateHud() {
         scoreEl.textContent = score;
         hudBestEl.textContent = bestByMode[gameMode];
-        const isDrunk = gameMode === 'hardcore';
-        drunkPill.classList.toggle('visible', isDrunk);
-        if (isDrunk) {
-          promilleEl.textContent = promille.toFixed(1);
-        }
       }
 
       // --- Effects ---
@@ -1807,7 +2175,7 @@
         }
       }
 
-      // --- Input Handling (Button + Whole Canvas + Spacebar) ---
+      // --- Input Handling ---
       let activePointerId = null;
 
       function beginPour() {
@@ -1844,7 +2212,6 @@
         glass.status = 'settling';
         glass.settleTimer = glass.drink.settleTime;
         const fillFactor = clamp((glass.liquid + glass.foam) / 0.85, 0.35, 1.15);
-        // Slightly more unpredictable foam surge when heavily drunk
         const drunkFoamBoost = gameMode === 'hardcore' ? (1 + drunkVis * 0.16) : 1;
         glass.inertiaTotal = glass.drink.foamInertia * fillFactor * (1 + Math.min(0.32, roundIndex * 0.024)) * drunkFoamBoost;
         glass.inertiaLeft = glass.inertiaTotal;
@@ -1923,18 +2290,18 @@
         saveLocalBest(gameMode, score);
         updateHud();
 
-        if (gameMode === 'hardcore' && promille >= 1.5) {
+        if (gameMode === 'hardcore' && promille >= 1.4) {
           overEmoji.textContent = reason === 'overflow' ? '🥴💦' : '🥴🍺';
           overTitle.textContent = reason === 'overflow' ? 'Руки дрогнули!' : 'Глаза подвели!';
           overSubtitle.textContent = isRecord
             ? `Новый рекорд на ${promille.toFixed(1)}‰! Мощная выдержка.`
-            : `Сдался на ${promille.toFixed(1)}‰ — попробуй перепить свой рекорд!`;
+            : `Сдался на ${promille.toFixed(1)}‰ — попробуй перебить рекорд!`;
         } else if (reason === 'overflow') {
           overEmoji.textContent = '🫧💦';
           overTitle.textContent = 'Через край!';
           overSubtitle.textContent = isRecord
             ? 'Зато ты побил свой личный рекорд!'
-            : 'Пена оказалась хитрее — отпускай кран чуть раньше.';
+            : 'Пена оказалась хитрее — отпускай чуть раньше.';
         } else {
           overEmoji.textContent = '😒🍺';
           overTitle.textContent = 'Недолил!';
@@ -1984,7 +2351,6 @@
         );
 
         if (gameMode === 'hardcore') {
-          // Drink the poured glass!
           roundPhase = 'drinking';
           phaseTimer = 0.68;
           setTimeout(() => {
@@ -1997,7 +2363,7 @@
         syncButtonVisual();
       }
 
-      // --- RAF Loop Management (Zero CPU Usage When Idle/Backgrounded!) ---
+      // --- RAF Loop Management (Zero CPU when paused/hidden) ---
       let lastTs = 0;
 
       function startLoop() {
@@ -2038,12 +2404,13 @@
         }
       });
 
-      // --- Start / Mode / Theme Controls ---
+      // --- Start / Mode / UI Controls ---
       function startGame() {
         ensureAudio();
         score = 0;
         roundIndex = 0;
         promille = 0;
+        displayPromille = 0;
         drunkVis = 0;
         drinkLift = 0;
         shakeTime = 0;
@@ -2052,6 +2419,8 @@
         activePointerId = null;
         running = true;
 
+        syncDrunkMeterInstant();
+        resize(); // adjusts counterY cleanly for classic vs drunk meter layout
         updateHud();
         startOverlay.classList.add('hidden');
         overOverlay.classList.add('hidden');
@@ -2065,20 +2434,9 @@
         gameMode = m;
         modeClassicBtn.classList.toggle('active', m === 'classic');
         modeDrunkBtn.classList.toggle('hardcore-active', m === 'hardcore');
+        syncDrunkMeterInstant();
         updateHud();
-      }
-
-      function setTheme(next) {
-        theme = next;
-        localStorage.setItem('foam_theme', theme);
-        themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
-        pickDark.classList.toggle('active', theme === 'dark');
-        pickLight.classList.toggle('active', theme === 'light');
-        syncTelegramColors(theme);
-        if (W > 0 && H > 0) {
-          rebuildBgCache();
-          render();
-        }
+        resize();
       }
 
       function syncToggleIcons() {
@@ -2090,9 +2448,6 @@
 
       modeClassicBtn.addEventListener('click', () => { setMode('classic'); haptic('selection'); });
       modeDrunkBtn.addEventListener('click', () => { setMode('hardcore'); haptic('selection'); });
-      pickDark.addEventListener('click', () => { setTheme('dark'); haptic('selection'); });
-      pickLight.addEventListener('click', () => { setTheme('light'); haptic('selection'); });
-      themeBtn.addEventListener('click', () => { setTheme(theme === 'dark' ? 'light' : 'dark'); haptic('light'); });
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
@@ -2118,6 +2473,10 @@
         startOverlay.classList.remove('hidden');
         haptic('light');
       });
+
+      document.getElementById('inviteHudBtn').addEventListener('click', () => inviteFriend(false));
+      document.getElementById('inviteStartBtn').addEventListener('click', () => inviteFriend(false));
+      document.getElementById('inviteOverBtn').addEventListener('click', () => inviteFriend(true));
 
       document.getElementById('startBtn').addEventListener('click', startGame);
       document.getElementById('restartBtn').addEventListener('click', startGame);
@@ -2198,7 +2557,7 @@
             lbStatus.classList.add('warn');
             lbStatus.textContent = LB_IS_CONSOLE_LINK
               ? 'Вставлена не та ссылка! Нужна ссылка базы (заканчивается на firebasedatabase.app).'
-              : 'Показан только твой рекорд. Вставь ссылку базы Firebase в 13-ю строку файла index.html.';
+              : 'Показан только твой рекорд. Вставь ссылку базы Firebase в начале файла index.html.';
           }
         } catch (_) {
           lbStatus.classList.add('warn');
@@ -2269,11 +2628,9 @@
         time += dt;
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-        // Smoothly interpolate visual intoxication intensity (0..1)
         const targetDrunk = gameMode === 'hardcore' ? clamp(promille / 3.4, 0, 1) : 0;
         drunkVis += (targetDrunk - drunkVis) * Math.min(1, dt * 3.2);
 
-        // Update particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
@@ -2292,7 +2649,6 @@
 
         if (!running || !glass) return;
 
-        // Animate bubbles
         const bSpdMult = glass.drink.bubbleRate * (glass.pouring ? 1.8 : 0.65);
         for (let i = 0; i < glass.bubbles.length; i++) {
           const b = glass.bubbles[i];
@@ -2303,7 +2659,6 @@
           }
         }
 
-        // Smooth tap lever
         glass.tapAngle += ((glass.pouring ? 1 : 0) - glass.tapAngle) * Math.min(1, dt * 18);
 
         if (roundPhase === 'slideIn') {
@@ -2327,7 +2682,6 @@
         }
 
         if (roundPhase === 'drinking') {
-          // Lift glass and rapidly drain it, raising promille!
           phaseTimer -= dt;
           const prog = 1 - clamp(phaseTimer / 0.68, 0, 1);
           drinkLift = Math.sin(prog * Math.PI);
@@ -2338,16 +2692,18 @@
           }
           if (phaseTimer <= 0) {
             drinkLift = 0;
-            // Apply intoxication change based on ABV of what you just drank!
             if (glass.drink.isZero) {
+              const prev = promille;
               promille = Math.max(0.2, promille - 0.2);
-              addFloatText(geom.cx, geom.topY + 20, 'Фух! 0.0% 💧', '#86efac', 19);
+              const diff = promille - prev;
+              animateDrunkMeter(diff === 0 ? -0.0 : diff, true);
+              addFloatText(geom.cx, geom.topY + 22, 'Фух! 0.0% 💧', '#86efac', 19);
             } else {
-              const delta = 0.28 + glass.drink.abvNum * 0.045; // ~0.44 to 0.59 per glass
-              promille = Math.min(4.5, promille + delta);
-              addFloatText(geom.cx, geom.topY + 20, `+${delta.toFixed(1)}‰ 🥴`, '#fca5a5', 20);
+              const delta = Number((0.28 + glass.drink.abvNum * 0.045).toFixed(1));
+              promille = Math.min(4.5, Number((promille + delta).toFixed(1)));
+              animateDrunkMeter(delta, false);
+              addFloatText(geom.cx, geom.topY + 22, `+${delta.toFixed(1)}‰ 🥴`, '#fca5a5', 21);
             }
-            updateHud();
             roundIndex++;
             setupRound();
           }
@@ -2369,9 +2725,7 @@
           return;
         }
 
-        // Active pouring & settling
         if (glass.pouring) {
-          // In "В стельку" mode, unsteady hand causes pouring pressure to surge and dip!
           let flowMod = 1;
           let wobble = 0;
           if (gameMode === 'hardcore' && drunkVis > 0.03) {
@@ -2458,11 +2812,6 @@
       function drawTapAndStream() {
         const tx = geom.cx;
         const ty = tapBarY;
-        const isLight = theme === 'light';
-
-        const metalMain = isLight ? '#cbd5e1' : '#d4a23c';
-        const metalDark = isLight ? '#64748b' : '#8a621a';
-        const metalHi = isLight ? '#f8fafc' : '#fde68a';
 
         if (glass.pouring) {
           const fillTopY = geom.botY - clamp(glass.liquid + glass.foam * 0.65, 0, 1) * (geom.h - 10);
@@ -2478,29 +2827,29 @@
         ctx.save();
         ctx.translate(tx, ty);
 
-        ctx.fillStyle = metalDark;
+        ctx.fillStyle = '#8a621a';
         ctx.fillRect(-10, -44, 20, 46);
-        ctx.fillStyle = metalMain;
+        ctx.fillStyle = '#d4a23c';
         ctx.fillRect(-7, -44, 14, 46);
-        ctx.fillStyle = metalHi;
+        ctx.fillStyle = '#fde68a';
         ctx.fillRect(-4, -44, 4, 46);
 
-        ctx.fillStyle = metalMain;
+        ctx.fillStyle = '#d4a23c';
         ctx.beginPath();
         ctx.roundRect(-13, -4, 26, 18, 6);
         ctx.fill();
 
-        ctx.fillStyle = metalDark;
+        ctx.fillStyle = '#8a621a';
         ctx.beginPath();
         ctx.roundRect(-6, 12, 12, 16, [0, 0, 4, 4]);
         ctx.fill();
-        ctx.fillStyle = metalHi;
+        ctx.fillStyle = '#fde68a';
         ctx.fillRect(-3, 12, 3, 14);
 
         ctx.save();
         ctx.translate(0, -4);
         ctx.rotate(glass.tapAngle * 0.52);
-        ctx.fillStyle = isLight ? '#1e293b' : '#1b4332';
+        ctx.fillStyle = '#1b4332';
         ctx.beginPath();
         ctx.roundRect(-5, -34, 10, 32, 5);
         ctx.fill();
@@ -2508,7 +2857,7 @@
         ctx.beginPath();
         ctx.arc(0, -24, 5.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = metalHi;
+        ctx.strokeStyle = '#fde68a';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
@@ -2520,7 +2869,6 @@
         const { topY, botY, w, h } = geom;
         const innerBotY = botY - 8;
         const innerH = h - 10;
-        const isLight = theme === 'light';
 
         ctx.save();
         if (alpha < 1) ctx.globalAlpha = alpha;
@@ -2531,20 +2879,17 @@
           ctx.translate(0, -botY);
         }
 
-        // Mug handle for Kvass
         if (glass.drink.shape === 'mug') {
-          ctx.strokeStyle = isLight ? 'rgba(90, 70, 50, 0.38)' : 'rgba(255, 255, 255, 0.32)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
           ctx.lineWidth = 10;
           ctx.beginPath();
           ctx.arc(w * 0.45, topY + h * 0.48, h * 0.2, -Math.PI * 0.45, Math.PI * 0.45);
           ctx.stroke();
         }
 
-        // Glass body tint
-        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fill(cachedGlassPath);
 
-        // Clip contents inside glass
         ctx.save();
         ctx.clip(cachedGlassPath);
 
@@ -2553,7 +2898,6 @@
         const liqTopY = innerBotY - liqH;
         const foamTopY = innerBotY - (liqH + foamH);
 
-        // 1. Liquid
         if (liqH > 0.5) {
           ctx.fillStyle = cachedLiqGrad;
           ctx.fillRect(-w, liqTopY, w * 2, liqH + 16);
@@ -2572,7 +2916,6 @@
           }
         }
 
-        // 2. Foam head
         if (foamH > 0.5) {
           ctx.fillStyle = cachedFoamGrad;
           ctx.beginPath();
@@ -2590,20 +2933,18 @@
           ctx.fill();
         }
 
-        // 3. Target Zone (subtle wavy ripple in "В стельку" mode!)
         const zMaxY = innerBotY - glass.zoneMax * innerH;
         const zMinY = innerBotY - glass.zoneMin * innerH;
         const zMidY = (zMaxY + zMinY) * 0.5;
         const totalLvl = glass.liquid + glass.foam;
         const inZone = totalLvl >= glass.zoneMin && totalLvl <= glass.zoneMax + 0.015;
 
-        ctx.fillStyle = inZone ? 'rgba(34, 197, 94, 0.28)' : 'rgba(34, 197, 94, 0.16)';
+        ctx.fillStyle = inZone ? 'rgba(34, 197, 94, 0.30)' : 'rgba(34, 197, 94, 0.16)';
         ctx.fillRect(-w, zMaxY, w * 2, zMinY - zMaxY);
 
         const lineRipple = drunkVis > 0.05 ? drunkVis * 4.5 : 0;
 
-        // Lower green dashed line (ripples when drunk!)
-        ctx.strokeStyle = inZone ? '#4ade80' : 'rgba(74, 222, 128, 0.9)';
+        ctx.strokeStyle = inZone ? '#4ade80' : 'rgba(74, 222, 128, 0.92)';
         ctx.lineWidth = 2.2;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
@@ -2614,8 +2955,7 @@
         }
         ctx.stroke();
 
-        // Upper red dashed rim line
-        ctx.strokeStyle = totalLvl > glass.zoneMax ? '#ef4444' : 'rgba(248, 113, 113, 0.86)';
+        ctx.strokeStyle = totalLvl > glass.zoneMax ? '#ef4444' : 'rgba(248, 113, 113, 0.88)';
         ctx.beginPath();
         for (let lx = -w * 0.55; lx <= w * 0.55; lx += 16) {
           const ly = zMaxY + (lineRipple ? Math.cos(lx * 0.09 + time * 4.7) * lineRipple : 0);
@@ -2625,9 +2965,8 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Center golden line
         if (!isGhost) {
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.58)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(-w * 0.34, zMidY);
@@ -2635,33 +2974,29 @@
           ctx.stroke();
         }
 
-        // Glass bottom & highlight
-        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.18)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
         ctx.fillRect(-w, innerBotY, w * 2, 14);
 
         if (!isGhost) {
-          ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.16)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
           ctx.beginPath();
           ctx.roundRect(-w * 0.36, topY + 12, w * 0.09, h - 30, 8);
           ctx.fill();
         }
 
-        ctx.restore(); // end clip
+        ctx.restore();
 
-        // Outer glass contour
         ctx.strokeStyle = glass.status === 'bullseye'
           ? '#fde047'
-          : (glass.status === 'ok' ? '#4ade80' : (isLight ? 'rgba(75, 55, 35, 0.42)' : 'rgba(255, 255, 255, 0.42)'));
+          : (glass.status === 'ok' ? '#4ade80' : 'rgba(255, 255, 255, 0.44)');
         ctx.lineWidth = (glass.status === 'ok' || glass.status === 'bullseye') ? 3.2 : 2.4;
         ctx.stroke(cachedGlassPath);
 
-        // Side marker strip
         if (!isGhost) {
           ctx.fillStyle = inZone ? '#4ade80' : '#22c55e';
           ctx.fillRect(w * 0.5 + 6, zMaxY, 4, Math.max(4, zMinY - zMaxY));
         }
 
-        // Overflowing foam cap & drips
         if (!isGhost && glass.status === 'overflow') {
           ctx.fillStyle = glass.drink.foamTop;
           for (let k = -3; k <= 3; k++) {
@@ -2681,20 +3016,16 @@
         ctx.restore();
       }
 
-      // Super-fast drunk visual overlay (Zero CSS/Canvas Blur -> Silky 60 FPS!)
       function drawDrunkAtmosphere() {
         if (drunkVis < 0.02) return;
-
-        // 1. Pre-rendered soft tunnel vignette (pulsing eye-haze)
         const pulse = 0.72 + Math.sin(time * 2.4) * 0.28;
         ctx.save();
         ctx.globalAlpha = clamp(drunkVis * 0.85 * pulse, 0, 0.78);
         ctx.drawImage(vigCache, 0, 0, W, H);
 
-        // 2. Subtle drunken heat-shimmer / eye-ripple waves across viewport
         if (drunkVis > 0.15) {
           const bands = 6;
-          ctx.fillStyle = theme === 'light' ? 'rgba(255, 228, 175, 0.12)' : 'rgba(215, 145, 255, 0.08)';
+          ctx.fillStyle = 'rgba(215, 145, 255, 0.08)';
           ctx.globalAlpha = clamp((drunkVis - 0.15) * 0.9, 0, 0.55);
           for (let i = 0; i < bands; i++) {
             const y = ((time * 44 + i * (H / bands)) % (H + 60)) - 30;
@@ -2725,7 +3056,7 @@
           ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
           ctx.textAlign = 'center';
           ctx.lineWidth = 4;
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
           ctx.strokeText(ft.text, ft.x, ft.y);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
@@ -2736,13 +3067,11 @@
       function render() {
         ctx.save();
 
-        // Screen shake on spill
         if (shakeTime > 0) {
           const mag = (shakeTime / 0.25) * 7;
           ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
         }
 
-        // Smooth drunk camera sway, roll & breathing zoom in "В стельку" mode
         if (drunkVis > 0.02) {
           const swayX = Math.sin(time * 1.45) * 14 * drunkVis + Math.sin(time * 2.9) * 4 * drunkVis;
           const swayY = Math.cos(time * 1.15) * 8 * drunkVis;
@@ -2754,7 +3083,7 @@
           ctx.translate(-W * 0.5, -H * 0.5);
         }
 
-        // 1. Single ultra-fast blit of pre-rendered bar background!
+        // Single ultra-fast blit of pre-rendered pub background
         ctx.drawImage(bgCache, -36, -36, W + 72, H + 72);
 
         if (glass) {
@@ -2763,7 +3092,6 @@
           const liftY = -drinkLift * 54;
           const liftTilt = drinkLift * 0.38;
 
-          // 2. Drunk Double-Vision Ghosts (authentic "двоится и мутнеет в глазах" at zero CPU cost!)
           if (drunkVis > 0.08) {
             const dAmt = (drunkVis - 0.08) / 0.92;
             const sepX = (Math.sin(time * 2.3) * 18 + Math.cos(time * 3.7) * 7) * dAmt;
@@ -2772,20 +3100,17 @@
             drawGlassCore(sepX, liftY + sepY, liftTilt + sepX * 0.0025, ghostAlpha, true);
 
             if (dAmt > 0.45) {
-              // Second softer opposite ghost when heavily drunk (>1.8‰)
               const g2Alpha = clamp((dAmt - 0.45) * 0.42, 0.05, 0.25);
               drawGlassCore(-sepX * 0.72, liftY - sepY * 0.6, liftTilt - sepX * 0.002, g2Alpha, true);
             }
           }
 
-          // 3. Main sharp glass
           drawGlassCore(0, liftY, liftTilt, 1, false);
         }
 
         drawParticlesAndText();
         ctx.restore();
 
-        // 4. Screen-space drunk haze & ripples on top
         drawDrunkAtmosphere();
       }
 
@@ -2813,10 +3138,9 @@
         } catch (_) {}
       }
 
-      setTheme(theme);
       syncToggleIcons();
+      syncDrunkMeterInstant();
       handleViewportUpdate();
-      // Static preview glass behind start menu (no 60fps loop burning CPU while menu is open!)
       glass = createGlass(DRINKS[0]);
       glass.liquid = 0.68;
       glass.foam = 0.24;
