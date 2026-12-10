@@ -1432,7 +1432,7 @@
       let counterY = 560;
       let tapBarY = 165;
 
-      let geom = { cx: 200, topY: 220, botY: 540, w: 150, h: 250 };
+      let geom = { cx: 192, topY: 240, botY: 540, w: 146, h: 240, towerX: 315, nozzleY: 175 };
       let cachedGlassPath = null;
       let cachedLiqGrad = null;
       let cachedFoamGrad = null;
@@ -1441,7 +1441,9 @@
         return Math.max(lo, Math.min(hi, v));
       }
 
-      // Draw rich, cozy Irish Pub wall (bartender, bunting flags of beer nations/regions, posters, barrels, lamps) ONCE into cache!
+      // Draw rich, festive Irish Pub background (bartender, vintage pin-up waitress poster, neon sign,
+      // warm fairy lights, beer-country bunting flags, illuminated shelves, barrels, wooden counter)
+      // Rendered ONCE into offscreen cache on resize -> 0% extra CPU per frame!
       function rebuildBgCache() {
         const bleed = 36;
         const cw = W + bleed * 2;
@@ -1451,73 +1453,116 @@
         bgCtx.setTransform(DPR, 0, 0, DPR, bleed * DPR, bleed * DPR);
 
         const c = bgCtx;
+        const topUI = tapBarY; // bottom of top drink-info tag
 
-        // 1. Deep Irish Pub wall gradient (espresso + dark forest green warmth)
+        // 1. Warm Festive Irish Pub Wall (deep mahogany + forest green + warm amber hearth)
         const wallGrad = c.createLinearGradient(0, -bleed, 0, counterY);
-        wallGrad.addColorStop(0, '#110b08');
-        wallGrad.addColorStop(0.35, '#19261d');
-        wallGrad.addColorStop(0.72, '#1c2b21');
-        wallGrad.addColorStop(1, '#261810');
+        wallGrad.addColorStop(0, '#120a07');
+        wallGrad.addColorStop(0.28, '#1b271e');
+        wallGrad.addColorStop(0.66, '#1f2e22');
+        wallGrad.addColorStop(1, '#2b1910');
         c.fillStyle = wallGrad;
         c.fillRect(-bleed, -bleed, cw, counterY + bleed);
 
-        // Subtle vertical wood wall beams
-        c.fillStyle = 'rgba(18, 11, 7, 0.42)';
-        const beamCols = [0.02, 0.32, 0.68, 0.98];
-        for (let i = 0; i < beamCols.length; i++) {
-          c.fillRect(W * beamCols[i] - 7, -bleed, 14, counterY + bleed);
+        // Subtle warm vertical wood beams & ceiling timber
+        c.fillStyle = 'rgba(20, 11, 6, 0.44)';
+        const beamXs = [0.02, 0.34, 0.66, 0.98];
+        for (let i = 0; i < beamXs.length; i++) {
+          c.fillRect(W * beamXs[i] - 7, -bleed, 14, counterY + bleed);
         }
 
-        // Warm overhead pub lamp cones
-        const lampXs = [W * 0.2, W * 0.8];
+        // Subtle festive warm bokeh lights in upper wall for cozy Friday-night atmosphere
+        const bokehSpots = [
+          [0.14, 0.24, 24, 'rgba(255, 198, 92, 0.08)'],
+          [0.44, 0.19, 30, 'rgba(255, 175, 70, 0.07)'],
+          [0.62, 0.27, 20, 'rgba(255, 220, 120, 0.07)'],
+          [0.86, 0.22, 28, 'rgba(255, 110, 150, 0.08)'],
+          [0.30, 0.38, 18, 'rgba(255, 210, 110, 0.06)'],
+          [0.74, 0.42, 22, 'rgba(255, 180, 80, 0.06)']
+        ];
+        for (let i = 0; i < bokehSpots.length; i++) {
+          const [bxn, byn, br, bcol] = bokehSpots[i];
+          const bx = W * bxn;
+          const by = topUI + (counterY - topUI) * byn;
+          c.fillStyle = bcol;
+          c.beginPath();
+          c.arc(bx, by, br, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Warm overhead pub lamps
+        const lampXs = [W * 0.22, W * 0.78];
+        const lampY = topUI + 4;
         for (let i = 0; i < lampXs.length; i++) {
           const lx = lampXs[i];
-          const ly = tapBarY - 34;
-          const cone = c.createRadialGradient(lx, ly + 8, 6, lx, ly + 90, W * 0.45);
-          cone.addColorStop(0, 'rgba(255, 200, 95, 0.24)');
-          cone.addColorStop(0.55, 'rgba(220, 130, 40, 0.08)');
+          const cone = c.createRadialGradient(lx, lampY + 12, 8, lx, lampY + 115, W * 0.46);
+          cone.addColorStop(0, 'rgba(255, 208, 105, 0.28)');
+          cone.addColorStop(0.55, 'rgba(220, 132, 42, 0.09)');
           cone.addColorStop(1, 'rgba(0, 0, 0, 0)');
           c.fillStyle = cone;
           c.fillRect(-bleed, -bleed, cw, counterY + bleed);
 
-          // Hanging cord & brass lamp shade
-          c.strokeStyle = '#1b120c';
+          c.strokeStyle = '#18100a';
           c.lineWidth = 2;
           c.beginPath();
           c.moveTo(lx, -bleed);
-          c.lineTo(lx, ly - 10);
+          c.lineTo(lx, lampY - 12);
           c.stroke();
 
-          c.fillStyle = '#3d2817';
+          // Vintage brass & green pub shade
+          c.fillStyle = '#1f4d35';
           c.beginPath();
-          c.moveTo(lx - 18, ly + 2);
-          c.quadraticCurveTo(lx, ly - 18, lx + 18, ly + 2);
+          c.moveTo(lx - 21, lampY + 2);
+          c.quadraticCurveTo(lx, lampY - 20, lx + 21, lampY + 2);
           c.closePath();
           c.fill();
-          c.strokeStyle = '#b68938';
-          c.lineWidth = 1.5;
+          c.strokeStyle = '#d4a23c';
+          c.lineWidth = 1.8;
           c.stroke();
 
-          c.fillStyle = '#fde68a';
+          c.fillStyle = '#fef08a';
           c.beginPath();
-          c.arc(lx, ly + 2, 5.5, 0, Math.PI);
+          c.arc(lx, lampY + 2, 6, 0, Math.PI);
           c.fill();
         }
 
-        // Central spotlight behind glass so foam pops sharply
-        const centerGlow = c.createRadialGradient(W * 0.5, counterY - 120, 18, W * 0.5, counterY - 120, W * 0.55);
-        centerGlow.addColorStop(0, 'rgba(245, 178, 66, 0.16)');
-        centerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        c.fillStyle = centerGlow;
-        c.fillRect(-bleed, -bleed, cw, counterY + bleed);
+        // 2. Festive Warm String Fairy Lights (гирлянда из тёплых лампочек)
+        const lightY0 = topUI + 10;
+        const lightSag = 20;
+        c.strokeStyle = 'rgba(60, 42, 28, 0.75)';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(-12, lightY0);
+        c.quadraticCurveTo(W * 0.5, lightY0 + lightSag * 2.1, W + 12, lightY0);
+        c.stroke();
 
-        // 2. Festive Bunting Garland of Classic Beer Region/Country Flags (copyright-free!)
-        // Bavaria (blue/white), Ireland (green/white/orange), Belgium (black/yellow/red), Czechia (white/red/blue), Germany (black/red/gold)
+        const bulbColors = ['#fde047', '#fb923c', '#fef08a', '#facc15'];
+        const bulbCount = 11;
+        for (let i = 0; i < bulbCount; i++) {
+          const t = (i + 0.5) / bulbCount;
+          const bx = -12 + (W + 24) * t;
+          const by = lightY0 + 4.2 * lightSag * t * (1 - t);
+          const col = bulbColors[i % bulbColors.length];
+          const halo = c.createRadialGradient(bx, by + 3, 1, bx, by + 3, 15);
+          halo.addColorStop(0, 'rgba(255, 224, 120, 0.55)');
+          halo.addColorStop(1, 'rgba(255, 200, 80, 0)');
+          c.fillStyle = halo;
+          c.beginPath();
+          c.arc(bx, by + 3, 15, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = col;
+          c.beginPath();
+          c.arc(bx, by + 3, 3.2, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // 3. Festive Bunting Garland of Beer Region & Country Flags (Bavaria, Ireland, Germany, Belgium, Czechia)
         const flagStyles = ['bavaria', 'ireland', 'germany', 'belgium', 'czech'];
-        const ropeY0 = tapBarY - 22;
-        const ropeSag = 26;
-        c.strokeStyle = 'rgba(235, 200, 145, 0.55)';
-        c.lineWidth = 1.6;
+        const ropeY0 = topUI + 16;
+        const ropeSag = 30;
+        c.strokeStyle = 'rgba(235, 200, 145, 0.58)';
+        c.lineWidth = 1.5;
         c.beginPath();
         c.moveTo(-10, ropeY0);
         c.quadraticCurveTo(W * 0.5, ropeY0 + ropeSag * 2, W + 10, ropeY0);
@@ -1529,7 +1574,7 @@
           const fx = -10 + (W + 20) * t;
           const fy = ropeY0 + 4 * ropeSag * t * (1 - t);
           const slope = (4 * ropeSag * (1 - 2 * t)) / (W + 20);
-          const fw = clamp(W * 0.068, 22, 32);
+          const fw = clamp(W * 0.068, 22, 31);
           const fh = fw * 1.15;
           const style = flagStyles[i % flagStyles.length];
 
@@ -1574,13 +1619,12 @@
             c.fillStyle = '#1d4ed8';
             c.beginPath(); c.moveTo(-fw * 0.5, 0); c.lineTo(0, fh * 0.5); c.lineTo(-fw * 0.5, fh); c.closePath(); c.fill();
           }
-
           c.restore();
-          // Flag border
+
           c.save();
           c.translate(fx, fy);
           c.rotate(Math.atan(slope));
-          c.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+          c.strokeStyle = 'rgba(0, 0, 0, 0.38)';
           c.lineWidth = 1;
           c.beginPath();
           c.moveTo(-fw * 0.5, 0);
@@ -1591,128 +1635,316 @@
           c.restore();
         }
 
-        // 3. Vintage Framed Posters & Pub Shield (Original, copyright-free art!)
-        const posterY = tapBarY + 34;
+        // 4. Vintage Framed Oktoberfest / Pin-Up Barmaid Poster (Upper-Left Wall — tasteful retro art!)
+        const posterY = topUI + 58;
+        const lpW = clamp(W * 0.255, 84, 112);
+        const lpH = lpW * 1.28;
+        const lpX = clamp(W * 0.04, 12, 24);
 
-        // Left framed poster: Vintage Hop & Mug Craft Poster
-        const lpW = clamp(W * 0.21, 66, 92);
-        const lpH = lpW * 1.24;
-        const lpX = W * 0.045;
         c.save();
-        c.fillStyle = '#2c1b10';
+        // Drop shadow
+        c.fillStyle = 'rgba(0, 0, 0, 0.42)';
         c.beginPath();
-        c.roundRect(lpX - 4, posterY - 4, lpW + 8, lpH + 8, 6);
+        c.roundRect(lpX - 2, posterY, lpW + 10, lpH + 10, 7);
         c.fill();
-        c.strokeStyle = '#9c7330';
-        c.lineWidth = 1.5;
-        c.stroke();
-        // Parchment inside
-        c.fillStyle = '#d6be93';
-        c.fillRect(lpX, posterY, lpW, lpH);
-        c.fillStyle = '#2b1b12';
-        c.fillRect(lpX + 4, posterY + 4, lpW - 8, lpH - 8);
-        c.fillStyle = '#d6be93';
-        c.fillRect(lpX + 6, posterY + 6, lpW - 12, lpH - 12);
-        // Little beer mug icon on poster
-        const pmx = lpX + lpW * 0.5;
-        const pmy = posterY + lpH * 0.48;
-        c.fillStyle = '#b45309';
-        c.fillRect(pmx - 10, pmy - 8, 20, 22);
-        c.fillStyle = '#fffbeb';
+        // Ornate mahogany + brass frame
+        c.fillStyle = '#331c0e';
         c.beginPath();
-        c.arc(pmx - 5, pmy - 10, 6, 0, Math.PI * 2);
-        c.arc(pmx + 4, pmy - 11, 6.5, 0, Math.PI * 2);
+        c.roundRect(lpX - 5, posterY - 5, lpW + 10, lpH + 10, 6);
         c.fill();
-        c.fillStyle = '#2b1b12';
-        c.font = '900 8px sans-serif';
-        c.textAlign = 'center';
-        c.fillText('CRAFT', pmx, posterY + 18);
-        c.fillText('EST. 1894', pmx, posterY + lpH - 10);
-        c.restore();
-
-        // Right neon/vintage sign: Warm "PUB" wooden plaque + dartboard
-        const rpX = W * 0.75;
-        const rpW = clamp(W * 0.21, 68, 92);
-        c.save();
-        // Small classic dartboard on right wall
-        const dbX = rpX + rpW * 0.52;
-        const dbY = posterY + 34;
-        const dbR = clamp(W * 0.075, 24, 34);
-        c.fillStyle = '#181412';
-        c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.fill();
-        for (let s = 0; s < 12; s++) {
-          const a0 = (s / 12) * Math.PI * 2;
-          const a1 = ((s + 1) / 12) * Math.PI * 2;
-          c.fillStyle = s % 2 === 0 ? '#166534' : '#991b1b';
-          c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.84, a0, a1); c.closePath(); c.fill();
-          c.fillStyle = s % 2 === 0 ? '#26211e' : '#d6c3a3';
-          c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.72, a0, a1); c.closePath(); c.fill();
-        }
-        c.fillStyle = '#dc2626';
-        c.beginPath(); c.arc(dbX, dbY, dbR * 0.16, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#9c7330';
+        c.strokeStyle = '#c89b44';
         c.lineWidth = 2;
-        c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.stroke();
+        c.stroke();
 
-        // Wooden "OPEN" / "PUB" badge right below dartboard
-        const sgY = dbY + dbR + 14;
-        c.fillStyle = '#29170d';
-        c.beginPath(); c.roundRect(dbX - 30, sgY, 60, 22, 6); c.fill();
-        c.strokeStyle = '#f59e0b';
+        // Clip inside poster artwork
+        c.beginPath();
+        c.rect(lpX, posterY, lpW, lpH);
+        c.clip();
+
+        // Retro warm cream & sunburst poster backdrop
+        const pBg = c.createLinearGradient(lpX, posterY, lpX, posterY + lpH);
+        pBg.addColorStop(0, '#f6dfb0');
+        pBg.addColorStop(1, '#e6b873');
+        c.fillStyle = pBg;
+        c.fillRect(lpX, posterY, lpW, lpH);
+
+        // Sunburst rays behind the waitress
+        const pcx = lpX + lpW * 0.5;
+        const pcy = posterY + lpH * 0.52;
+        c.fillStyle = 'rgba(220, 115, 35, 0.20)';
+        for (let r = 0; r < 10; r++) {
+          const a0 = (r / 10) * Math.PI * 2;
+          const a1 = a0 + Math.PI / 10;
+          c.beginPath();
+          c.moveTo(pcx, pcy);
+          c.arc(pcx, pcy, lpH * 0.9, a0, a1);
+          c.closePath();
+          c.fill();
+        }
+
+        // Stylized Vintage Bavarian Pin-Up Waitress holding a foamy beer mug
+        const ps = lpW / 96;
+        c.save();
+        c.translate(pcx - 4 * ps, posterY + lpH * 0.86);
+        c.scale(ps, ps);
+
+        // Wavy golden hair back + side braids with red ribbons
+        c.fillStyle = '#d98a1e';
+        c.beginPath();
+        c.ellipse(0, -48, 22, 23, 0, 0, Math.PI * 2);
+        c.fill();
+        // Braids hanging down
+        c.fillStyle = '#e8a331';
+        c.beginPath();
+        c.ellipse(-19, -30, 5.5, 13, 0.2, 0, Math.PI * 2);
+        c.ellipse(18, -31, 5.5, 12, -0.2, 0, Math.PI * 2);
+        c.fill();
+        // Red hair ribbons
+        c.fillStyle = '#dc2626';
+        c.beginPath();
+        c.arc(-20, -21, 3.2, 0, Math.PI * 2);
+        c.arc(19, -22, 3.2, 0, Math.PI * 2);
+        c.fill();
+
+        // White puffed dirndl blouse sleeves & shoulders
+        c.fillStyle = '#fff9f0';
+        c.beginPath();
+        c.ellipse(-18, -14, 12, 10, -0.25, 0, Math.PI * 2);
+        c.ellipse(18, -14, 12, 10, 0.25, 0, Math.PI * 2);
+        c.ellipse(0, -18, 17, 10, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Crimson dirndl corset bodice + gold lacing
+        c.fillStyle = '#b91c1c';
+        c.beginPath();
+        c.moveTo(-16, -15);
+        c.quadraticCurveTo(0, -6, 16, -15);
+        c.lineTo(13, 14);
+        c.lineTo(-13, 14);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = '#facc15';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-6, -9); c.lineTo(6, -3);
+        c.moveTo(6, -9);  c.lineTo(-6, -3);
+        c.moveTo(-5, -1); c.lineTo(5, 5);
+        c.moveTo(5, -1);  c.lineTo(-5, 5);
+        c.stroke();
+
+        // Neck & charming smiling face
+        c.fillStyle = '#f8c8a2';
+        c.fillRect(-5, -34, 10, 12);
+        c.beginPath();
+        c.ellipse(0, -45, 14.5, 16.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Golden bangs & hair wave
+        c.fillStyle = '#f0b13b';
+        c.beginPath();
+        c.arc(0, -50, 15.5, Math.PI * 1.02, Math.PI * 1.98);
+        c.quadraticCurveTo(8, -46, -2, -52);
+        c.quadraticCurveTo(-10, -45, -15, -48);
+        c.fill();
+
+        // Rosy cheeks
+        c.fillStyle = 'rgba(239, 68, 68, 0.28)';
+        c.beginPath();
+        c.arc(-7.5, -41, 3.2, 0, Math.PI * 2);
+        c.arc(7.5, -41, 3.2, 0, Math.PI * 2);
+        c.fill();
+
+        // Left eye open + right eye cheeky wink!
+        c.fillStyle = '#1e1b18';
+        c.beginPath();
+        c.arc(-5.5, -46, 2.0, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#1e1b18';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.arc(5.5, -45.5, 3, Math.PI * 1.15, Math.PI * 1.85);
+        c.stroke();
+
+        // Bright red retro smile
+        c.fillStyle = '#dc2626';
+        c.beginPath();
+        c.arc(0, -37.5, 4.5, 0.1, Math.PI - 0.1);
+        c.closePath();
+        c.fill();
+
+        // Raised foamy golden mug in her hand!
+        c.save();
+        c.translate(23, -24);
+        c.rotate(0.14);
+        c.fillStyle = '#f59e0b';
+        c.beginPath();
+        c.roundRect(-8, -11, 16, 20, 3);
+        c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.65)';
         c.lineWidth = 1.5;
         c.stroke();
-        c.fillStyle = '#fde68a';
-        c.font = '900 10px sans-serif';
+        // Foam top
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(-4, -12, 5.2, 0, Math.PI * 2);
+        c.arc(3, -13, 5.8, 0, Math.PI * 2);
+        c.arc(0, -10, 4.5, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        c.restore(); // end waitress transform
+
+        // Retro top & bottom poster banners
+        c.fillStyle = '#7f1d1d';
+        c.fillRect(lpX, posterY, lpW, 15);
+        c.fillStyle = '#fef3c7';
+        c.font = '900 9px sans-serif';
         c.textAlign = 'center';
-        c.fillText('★ PUB ★', dbX, sgY + 14.5);
+        c.fillText('★ PROST! ★', pcx, posterY + 10.5);
+
+        c.fillStyle = '#29150b';
+        c.fillRect(lpX, posterY + lpH - 14, lpW, 14);
+        c.fillStyle = '#fde68a';
+        c.font = '800 8px sans-serif';
+        c.fillText('FRESH BREW', pcx, posterY + lpH - 4.5);
+
+        // Inner vintage border line
+        c.strokeStyle = '#5c2d16';
+        c.lineWidth = 1.5;
+        c.strokeRect(lpX + 2, posterY + 2, lpW - 4, lpH - 4);
         c.restore();
 
-        // 4. Lower Back-Bar Wainscoting + Bottle Shelf + Oak Barrels
-        const shelfY = counterY - 122;
-        c.fillStyle = 'rgba(20, 46, 33, 0.55)';
-        c.fillRect(-bleed, shelfY, cw, counterY - shelfY);
-        c.fillStyle = 'rgba(180, 134, 52, 0.32)';
-        c.fillRect(-bleed, shelfY - 2, cw, 2);
+        // 5. Glowing Neon "PUB • BAR" Sign + Classic Dartboard (Upper-Right Wall)
+        const rnW = clamp(W * 0.27, 88, 114);
+        const rnX = W - rnW - clamp(W * 0.04, 12, 24);
+        const rnY = topUI + 58;
+        const rnCx = rnX + rnW * 0.5;
 
-        // Bottles along back shelf
-        const bottleCols = ['#3f6212', '#9a3412', '#881337', '#1e3a5f', '#a16207'];
+        // Neon glow aura baked into bgCache
+        const neonAura = c.createRadialGradient(rnCx, rnY + 28, 6, rnCx, rnY + 28, rnW * 0.85);
+        neonAura.addColorStop(0, 'rgba(244, 63, 94, 0.34)');
+        neonAura.addColorStop(0.5, 'rgba(245, 158, 11, 0.14)');
+        neonAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = neonAura;
+        c.fillRect(rnX - 36, rnY - 26, rnW + 72, 110);
+
+        // Dark metal neon backing frame
         c.save();
-        c.globalAlpha = 0.55;
-        for (let i = 0; i < 10; i++) {
-          const bx = W * (0.06 + i * 0.098);
-          // Skip right behind bartender on left-center
-          if (Math.abs(bx - W * 0.21) < 34) continue;
-          const bh = 38 + (i % 3) * 10;
-          const bw = 13 + (i % 2) * 4;
-          c.fillStyle = bottleCols[i % bottleCols.length];
-          c.beginPath();
-          c.roundRect(bx - bw * 0.5, shelfY - bh, bw, bh, [5, 5, 2, 2]);
-          c.fill();
-          c.fillRect(bx - bw * 0.22, shelfY - bh - 12, bw * 0.44, 13);
-          // Label stripe
-          c.fillStyle = 'rgba(255, 240, 200, 0.45)';
-          c.fillRect(bx - bw * 0.4, shelfY - bh * 0.55, bw * 0.8, 9);
-        }
+        c.fillStyle = 'rgba(15, 10, 12, 0.85)';
+        c.beginPath();
+        c.roundRect(rnX, rnY, rnW, 50, 12);
+        c.fill();
+        c.strokeStyle = '#fb7185';
+        c.lineWidth = 2.4;
+        c.stroke();
+        c.strokeStyle = 'rgba(255, 228, 230, 0.7)';
+        c.lineWidth = 0.9;
+        c.stroke();
+
+        // Neon mug icon + text inside sign
+        c.fillStyle = '#fde047';
+        c.font = '900 13px sans-serif';
+        c.textAlign = 'center';
+        c.fillText('🍺 BAR', rnCx, rnY + 23);
+        c.fillStyle = '#fda4af';
+        c.font = '900 11px sans-serif';
+        c.fillText('★ OPEN ★', rnCx, rnY + 40);
         c.restore();
 
-        // Shelf plank
-        c.fillStyle = '#382214';
-        c.fillRect(-bleed, shelfY, cw, 8);
-        c.fillStyle = 'rgba(245, 195, 110, 0.22)';
-        c.fillRect(-bleed, shelfY, cw, 1.5);
+        // Classic pub Dartboard right below the neon sign (if vertical room allows above tower!)
+        const dbR = clamp(W * 0.068, 22, 30);
+        const dbX = rnCx;
+        const dbY = rnY + 50 + dbR + 14;
+        if (dbY + dbR < geom.nozzleY - 12) {
+          c.save();
+          c.fillStyle = '#181412';
+          c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.fill();
+          for (let s = 0; s < 12; s++) {
+            const a0 = (s / 12) * Math.PI * 2;
+            const a1 = ((s + 1) / 12) * Math.PI * 2;
+            c.fillStyle = s % 2 === 0 ? '#166534' : '#991b1b';
+            c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.85, a0, a1); c.closePath(); c.fill();
+            c.fillStyle = s % 2 === 0 ? '#26211e' : '#d6c3a3';
+            c.beginPath(); c.moveTo(dbX, dbY); c.arc(dbX, dbY, dbR * 0.72, a0, a1); c.closePath(); c.fill();
+          }
+          c.fillStyle = '#dc2626';
+          c.beginPath(); c.arc(dbX, dbY, dbR * 0.17, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#b68938';
+          c.lineWidth = 2;
+          c.beginPath(); c.arc(dbX, dbY, dbR, 0, Math.PI * 2); c.stroke();
+          // Tiny dart stuck near bullseye
+          c.strokeStyle = '#e2e8f0';
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(dbX + 4, dbY - 3);
+          c.lineTo(dbX + 16, dbY - 13);
+          c.stroke();
+          c.fillStyle = '#ef4444';
+          c.beginPath();
+          c.moveTo(dbX + 14, dbY - 11);
+          c.lineTo(dbX + 20, dbY - 16);
+          c.lineTo(dbX + 18, dbY - 9);
+          c.closePath();
+          c.fill();
+          c.restore();
+        }
 
-        // Cozy Oak Barrel on right corner behind counter
-        const barX = W * 0.88;
+        // 6. Back-Bar Two-Tier Illuminated Bottle Shelves & Oak Barrels
+        const shelf2Y = counterY - 134;
+        const shelf1Y = counterY - 76;
+
+        // Warm dark back-bar cabinetry
+        c.fillStyle = 'rgba(20, 44, 32, 0.62)';
+        c.fillRect(-bleed, shelf2Y - 52, cw, counterY - (shelf2Y - 52));
+        c.fillStyle = 'rgba(212, 162, 60, 0.34)';
+        c.fillRect(-bleed, shelf2Y - 54, cw, 2);
+
+        const bottlePal = ['#4d7c0f', '#b45309', '#9f1239', '#1d4ed8', '#a16207', '#15803d', '#7c2d12'];
+        const drawShelfRow = (sy, count, offset) => {
+          // Warm LED strip glow behind bottles
+          const ledGrad = c.createLinearGradient(0, sy - 42, 0, sy);
+          ledGrad.addColorStop(0, 'rgba(255, 195, 85, 0)');
+          ledGrad.addColorStop(1, 'rgba(255, 195, 85, 0.16)');
+          c.fillStyle = ledGrad;
+          c.fillRect(0, sy - 42, W, 42);
+
+          c.save();
+          c.globalAlpha = 0.68;
+          for (let i = 0; i < count; i++) {
+            const bx = W * (0.05 + (i / count) * 0.90) + offset;
+            const bh = 32 + ((i * 7 + offset) % 3) * 7;
+            const bw = 12 + (i % 2) * 3.5;
+            c.fillStyle = bottlePal[(i + Math.abs(offset)) % bottlePal.length];
+            c.beginPath();
+            c.roundRect(bx - bw * 0.5, sy - bh, bw, bh, [4, 4, 2, 2]);
+            c.fill();
+            c.fillRect(bx - bw * 0.22, sy - bh - 10, bw * 0.44, 11);
+            c.fillStyle = 'rgba(255, 244, 214, 0.52)';
+            c.fillRect(bx - bw * 0.38, sy - bh * 0.58, bw * 0.76, 8);
+          }
+          c.restore();
+
+          // Shelf wooden plank
+          c.fillStyle = '#3b2314';
+          c.fillRect(-bleed, sy, cw, 7);
+          c.fillStyle = 'rgba(245, 195, 110, 0.28)';
+          c.fillRect(-bleed, sy, cw, 1.5);
+        };
+
+        drawShelfRow(shelf2Y, 11, 0);
+        drawShelfRow(shelf1Y, 10, 8);
+
+        // Oak Barrel tucked on right behind the bar
+        const barX = W * 0.91;
         const barY = counterY - 46;
         c.save();
-        c.fillStyle = '#4a2b17';
+        c.fillStyle = '#4f2e18';
         c.beginPath();
         c.ellipse(barX, barY, 34, 46, 0, 0, Math.PI * 2);
         c.fill();
-        c.strokeStyle = '#2a160b';
+        c.strokeStyle = '#261409';
         c.lineWidth = 2;
         c.stroke();
-        // Iron barrel hoops
         c.strokeStyle = '#52525b';
         c.lineWidth = 4;
         c.beginPath();
@@ -1721,129 +1953,309 @@
         c.stroke();
         c.restore();
 
-        // 5. Friendly Cartoon Bartender standing behind the left side of the bar!
-        const bmX = W * 0.20;
-        const bmY = counterY - 4;
+        // 7. Big, Proper, Charismatic Bartender Behind the Left Side of the Bar!
+        const availH = counterY - topUI;
+        const bScale = clamp(Math.min(W / 248, availH / 295), 1.12, 1.58);
+        const bmX = clamp(W * 0.175, 58, geom.cx - geom.w * 0.5 - 16);
+        const bmY = counterY - 2;
+
         c.save();
         c.translate(bmX, bmY);
-        const bScale = clamp(W / 410, 0.78, 1.05);
         c.scale(bScale, bScale);
 
-        // Torso (white rolled-sleeve shirt)
-        c.fillStyle = '#e7e0d3';
+        // Subtle warm rim shadow behind bartender so he pops from shelves
+        const bmGlow = c.createRadialGradient(0, -68, 12, 0, -68, 66);
+        bmGlow.addColorStop(0, 'rgba(12, 8, 5, 0.45)');
+        bmGlow.addColorStop(1, 'rgba(12, 8, 5, 0)');
+        c.fillStyle = bmGlow;
         c.beginPath();
-        c.roundRect(-28, -54, 56, 56, [18, 18, 4, 4]);
+        c.arc(0, -68, 66, 0, Math.PI * 2);
         c.fill();
 
-        // Brown bartender apron + straps
-        c.fillStyle = '#5c3317';
+        // Broad adult torso (crisp white shirt with rolled-up sleeves)
+        c.fillStyle = '#ece5d8';
         c.beginPath();
-        c.roundRect(-21, -44, 42, 46, [6, 6, 2, 2]);
+        c.roundRect(-36, -68, 72, 70, [22, 22, 4, 4]);
         c.fill();
-        c.strokeStyle = '#3f220e';
-        c.lineWidth = 4;
+        // Shirt collar V-neck
+        c.fillStyle = '#d6ccbc';
         c.beginPath();
-        c.moveTo(-14, -52); c.lineTo(-14, -40);
-        c.moveTo(14, -52);  c.lineTo(14, -40);
+        c.moveTo(-12, -68); c.lineTo(0, -54); c.lineTo(12, -68); c.closePath();
+        c.fill();
+
+        // Sturdy dark-brown leather bartender apron & brass rivets
+        c.fillStyle = '#5c3116';
+        c.beginPath();
+        c.roundRect(-25, -54, 50, 56, [7, 7, 2, 2]);
+        c.fill();
+        c.strokeStyle = '#381d0c';
+        c.lineWidth = 5;
+        c.beginPath();
+        c.moveTo(-17, -66); c.lineTo(-17, -48);
+        c.moveTo(17, -66);  c.lineTo(17, -48);
         c.stroke();
-        // Little bow-tie
-        c.fillStyle = '#b91c1c';
+        // Brass apron rivets
+        c.fillStyle = '#eab308';
         c.beginPath();
-        c.moveTo(-8, -53); c.lineTo(0, -49); c.lineTo(-8, -45);
-        c.moveTo(8, -53);  c.lineTo(0, -49); c.lineTo(8, -45);
+        c.arc(-17, -49, 2.2, 0, Math.PI * 2);
+        c.arc(17, -49, 2.2, 0, Math.PI * 2);
         c.fill();
 
-        // Neck & head
-        c.fillStyle = '#f1b892';
-        c.fillRect(-7, -64, 14, 14);
+        // Crimson bow-tie
+        c.fillStyle = '#dc2626';
         c.beginPath();
-        c.ellipse(0, -76, 17, 19, 0, 0, Math.PI * 2);
+        c.moveTo(-10, -66); c.lineTo(0, -61); c.lineTo(-10, -56);
+        c.moveTo(10, -66);  c.lineTo(0, -61); c.lineTo(10, -56);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#991b1b';
+        c.beginPath(); c.arc(0, -61, 2.8, 0, Math.PI * 2); c.fill();
+
+        // Strong neck & expressive head
+        c.fillStyle = '#eab088';
+        c.fillRect(-9, -80, 18, 16);
+        c.fillStyle = '#f2be98';
+        c.beginPath();
+        c.ellipse(0, -95, 20.5, 22.5, 0, 0, Math.PI * 2);
         c.fill();
         // Ears
         c.beginPath();
-        c.arc(-16, -75, 4.5, 0, Math.PI * 2);
-        c.arc(16, -75, 4.5, 0, Math.PI * 2);
+        c.arc(-19.5, -94, 5.2, 0, Math.PI * 2);
+        c.arc(19.5, -94, 5.2, 0, Math.PI * 2);
         c.fill();
+
+        // Styled neat brown hair
+        c.fillStyle = '#472512';
+        c.beginPath();
+        c.arc(0, -102, 21.5, Math.PI * 0.96, Math.PI * 2.04);
+        c.quadraticCurveTo(14, -120, -4, -118);
+        c.quadraticCurveTo(-22, -116, -21, -99);
+        c.fill();
+
         // Warm rosy cheeks
-        c.fillStyle = 'rgba(225, 90, 75, 0.25)';
+        c.fillStyle = 'rgba(225, 85, 70, 0.25)';
         c.beginPath();
-        c.arc(-9, -71, 4, 0, Math.PI * 2);
-        c.arc(9, -71, 4, 0, Math.PI * 2);
+        c.arc(-11, -90, 4.8, 0, Math.PI * 2);
+        c.arc(11, -90, 4.8, 0, Math.PI * 2);
         c.fill();
-        // Hair
-        c.fillStyle = '#4a2915';
+
+        // Expressive eyebrows & cheerful eyes
+        c.strokeStyle = '#3b1e0d';
+        c.lineWidth = 2.4;
+        c.lineCap = 'round';
         c.beginPath();
-        c.arc(0, -82, 18, Math.PI * 0.95, Math.PI * 2.05);
-        c.quadraticCurveTo(10, -96, -4, -95);
-        c.quadraticCurveTo(-18, -94, -18, -80);
-        c.fill();
-        // Eyes
-        c.fillStyle = '#1c120c';
-        c.beginPath();
-        c.arc(-6, -78, 2.2, 0, Math.PI * 2);
-        c.arc(6, -78, 2.2, 0, Math.PI * 2);
-        c.fill();
-        // Classic handlebar bartender mustache + friendly smile
-        c.fillStyle = '#4a2915';
-        c.beginPath();
-        c.moveTo(0, -70);
-        c.quadraticCurveTo(-8, -74, -13, -68);
-        c.quadraticCurveTo(-6, -65, 0, -68);
-        c.quadraticCurveTo(6, -65, 13, -68);
-        c.quadraticCurveTo(8, -74, 0, -70);
-        c.fill();
-        c.strokeStyle = '#7c2d12';
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.arc(0, -67, 5, 0.2, Math.PI - 0.2);
+        c.moveTo(-11, -104); c.quadraticCurveTo(-7, -106.5, -3, -104);
+        c.moveTo(3, -104);   c.quadraticCurveTo(7, -106.5, 11, -104);
         c.stroke();
 
-        // Hands resting on counter / holding towel
-        c.fillStyle = '#f1b892';
+        c.fillStyle = '#1a110b';
         c.beginPath();
-        c.arc(-23, -10, 7, 0, Math.PI * 2);
-        c.arc(24, -12, 7, 0, Math.PI * 2);
+        c.arc(-7, -97.5, 2.7, 0, Math.PI * 2);
+        c.arc(7, -97.5, 2.7, 0, Math.PI * 2);
         c.fill();
-        // Folded white bar towel on left forearm
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(-6.1, -98.4, 0.9, 0, Math.PI * 2);
+        c.arc(7.9, -98.4, 0.9, 0, Math.PI * 2);
+        c.fill();
+
+        // Beard trim + classic handlebar mustache + bright toothy grin
+        c.fillStyle = '#472512';
+        c.beginPath();
+        c.arc(0, -84, 16.5, 0.18, Math.PI - 0.18);
+        c.quadraticCurveTo(-8, -76, 0, -76);
+        c.quadraticCurveTo(8, -76, 16, -84);
+        c.fill();
+        // Big happy smile
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(0, -86.5, 7.5, 0.05, Math.PI - 0.05);
+        c.closePath();
+        c.fill();
+        // Handlebar mustache
+        c.fillStyle = '#3d1f0e';
+        c.beginPath();
+        c.moveTo(0, -88.5);
+        c.quadraticCurveTo(-9, -93.5, -16, -86);
+        c.quadraticCurveTo(-8, -83, 0, -86);
+        c.quadraticCurveTo(8, -83, 16, -86);
+        c.quadraticCurveTo(9, -93.5, 0, -88.5);
+        c.fill();
+
+        // Left hand resting on bar with crisp white bar towel
+        c.fillStyle = '#f2be98';
+        c.beginPath();
+        c.arc(-28, -10, 8.5, 0, Math.PI * 2);
+        c.fill();
         c.fillStyle = '#f8fafc';
         c.beginPath();
-        c.roundRect(-30, -24, 14, 22, 4);
+        c.roundRect(-36, -28, 16, 25, 4);
+        c.fill();
+        c.strokeStyle = '#cbd5e1';
+        c.lineWidth = 1;
+        c.stroke();
+
+        // Right arm raised in a cheerful "Thumbs Up / Cheers!" gesture!
+        c.fillStyle = '#ece5d8';
+        c.beginPath();
+        c.roundRect(24, -52, 16, 24, 7);
+        c.fill();
+        c.fillStyle = '#f2be98';
+        c.beginPath();
+        c.roundRect(26, -42, 14, 18, 6);
+        c.fill();
+        // Thumb up!
+        c.beginPath();
+        c.roundRect(30, -54, 6, 15, 3);
         c.fill();
 
         c.restore();
 
-        // Subtle dark veil behind the central glass area so foreground stays super readable
-        const focusMask = c.createRadialGradient(W * 0.5, counterY - 125, W * 0.14, W * 0.5, counterY - 125, W * 0.42);
-        focusMask.addColorStop(0, 'rgba(12, 8, 5, 0.25)');
-        focusMask.addColorStop(1, 'rgba(12, 8, 5, 0)');
+        // Subtle dark focus pocket directly behind central glass so white foam & green lines stay razor-sharp
+        const focusMask = c.createRadialGradient(geom.cx, geom.topY + geom.h * 0.45, geom.w * 0.35, geom.cx, geom.topY + geom.h * 0.45, geom.w * 1.15);
+        focusMask.addColorStop(0, 'rgba(10, 6, 4, 0.38)');
+        focusMask.addColorStop(1, 'rgba(10, 6, 4, 0)');
         c.fillStyle = focusMask;
         c.fillRect(-bleed, -bleed, cw, counterY + bleed);
 
-        // 6. Heavy Wooden Bar Counter Surface
+        // 8. Heavy Polished Wooden Bar Counter Surface
         const woodGrad = c.createLinearGradient(0, counterY, 0, H + bleed);
-        woodGrad.addColorStop(0, '#633c23');
-        woodGrad.addColorStop(0.09, '#442716');
-        woodGrad.addColorStop(0.22, '#2b170d');
+        woodGrad.addColorStop(0, '#6e4226');
+        woodGrad.addColorStop(0.08, '#4a2b17');
+        woodGrad.addColorStop(0.22, '#2d180d');
         woodGrad.addColorStop(1, '#140b06');
         c.fillStyle = woodGrad;
         c.fillRect(-bleed, counterY, cw, H - counterY + bleed);
 
-        // Brass counter lip highlight
-        c.fillStyle = 'rgba(245, 195, 110, 0.34)';
+        // Warm wood grain lines on counter face
+        c.fillStyle = 'rgba(255, 206, 120, 0.36)';
         c.fillRect(-bleed, counterY, cw, 3);
-        c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        c.fillStyle = 'rgba(0, 0, 0, 0.36)';
         c.fillRect(-bleed, counterY + 18, cw, 4);
 
-        // Metallic drip tray under glass
-        const trayW = W * 0.54;
-        const trayX = (W - trayW) * 0.5;
-        c.fillStyle = '#292725';
+        // Stainless steel drip tray centered right under the glass
+        const trayW = clamp(geom.w * 1.38, 165, 224);
+        const trayX = geom.cx - trayW * 0.5;
+        c.fillStyle = '#33302d';
         c.beginPath();
-        c.roundRect(trayX, counterY - 5, trayW, 12, 5);
+        c.roundRect(trayX, counterY - 5, trayW, 13, 5);
         c.fill();
-        c.strokeStyle = 'rgba(255, 220, 150, 0.28)';
-        c.lineWidth = 1.2;
+        c.strokeStyle = 'rgba(255, 228, 165, 0.34)';
+        c.lineWidth = 1.4;
         c.stroke();
+        // Grate holes on drip tray
+        c.fillStyle = '#171513';
+        for (let gx = trayX + 14; gx < trayX + trayW - 14; gx += 14) {
+          c.fillRect(gx, counterY - 1, 7, 3);
+        }
+
+        // 9. REAL BRASS DRAFT BEER TOWER (Пивная колонна) mounted solidly on the counter to the right of the glass!
+        const tx = geom.towerX;
+        const ny = geom.nozzleY;
+        const colW = clamp(W * 0.072, 24, 32);
+        const halfCol = colW * 0.5;
+
+        c.save();
+        // Contact shadow on counter
+        c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        c.beginPath();
+        c.ellipse(tx, counterY + 5, halfCol + 18, 7, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Curved brass gooseneck arm arching smoothly from tower top over to glass center!
+        const armY = ny - 14;
+        const armGrad = c.createLinearGradient(0, armY - 12, 0, armY + 12);
+        armGrad.addColorStop(0, '#fef08a');
+        armGrad.addColorStop(0.35, '#d4a23c');
+        armGrad.addColorStop(0.75, '#8c6218');
+        armGrad.addColorStop(1, '#54380c');
+
+        c.strokeStyle = armGrad;
+        c.lineWidth = 15;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(tx, ny + 4);
+        c.quadraticCurveTo(tx, armY - 8, tx - 26, armY - 8);
+        c.lineTo(geom.cx + 12, armY - 8);
+        c.quadraticCurveTo(geom.cx, armY - 8, geom.cx, ny);
+        c.stroke();
+
+        // Thin specular gleam along top of brass gooseneck arm
+        c.strokeStyle = 'rgba(255, 250, 210, 0.65)';
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(tx - 16, armY - 11.5);
+        c.lineTo(geom.cx + 12, armY - 11.5);
+        c.stroke();
+
+        // Main vertical polished brass cylindrical column
+        const colGrad = c.createLinearGradient(tx - halfCol, 0, tx + halfCol, 0);
+        colGrad.addColorStop(0, '#6e4a12');
+        colGrad.addColorStop(0.24, '#e5b84b');
+        colGrad.addColorStop(0.45, '#fef08a');
+        colGrad.addColorStop(0.72, '#b88324');
+        colGrad.addColorStop(1, '#4f330a');
+
+        c.fillStyle = colGrad;
+        c.beginPath();
+        c.roundRect(tx - halfCol, armY - 6, colW, (counterY - 4) - (armY - 6), 5);
+        c.fill();
+
+        // Decorative turned brass collars along the column
+        const drawCollar = (cy, extraW, h) => {
+          c.fillStyle = colGrad;
+          c.beginPath();
+          c.roundRect(tx - halfCol - extraW, cy - h * 0.5, colW + extraW * 2, h, h * 0.45);
+          c.fill();
+          c.strokeStyle = 'rgba(40, 22, 4, 0.55)';
+          c.lineWidth = 1.2;
+          c.stroke();
+        };
+        drawCollar(armY - 4, 5, 11);
+        drawCollar(armY + 26, 4, 8);
+        drawCollar(counterY - 22, 6, 10);
+
+        // Heavy bolted brass base flange on counter
+        c.fillStyle = colGrad;
+        c.beginPath();
+        c.roundRect(tx - halfCol - 14, counterY - 12, colW + 28, 15, [8, 8, 3, 3]);
+        c.fill();
+        c.strokeStyle = 'rgba(40, 22, 4, 0.65)';
+        c.lineWidth = 1.4;
+        c.stroke();
+        // Tiny mounting bolts
+        c.fillStyle = '#fef08a';
+        c.beginPath();
+        c.arc(tx - halfCol - 7, counterY - 4, 2, 0, Math.PI * 2);
+        c.arc(tx + halfCol + 7, counterY - 4, 2, 0, Math.PI * 2);
+        c.fill();
+
+        // Shiny brass dome finial cap on top of tower
+        const domeGrad = c.createRadialGradient(tx - 4, armY - 18, 2, tx, armY - 12, halfCol + 4);
+        domeGrad.addColorStop(0, '#fffbeb');
+        domeGrad.addColorStop(0.45, '#e5b84b');
+        domeGrad.addColorStop(1, '#6e4a12');
+        c.fillStyle = domeGrad;
+        c.beginPath();
+        c.arc(tx, armY - 12, halfCol + 1, 0, Math.PI * 2);
+        c.fill();
+
+        // Glowing brass crest medallion on the front of the draft column!
+        const medY = armY + (counterY - armY) * 0.44;
+        c.fillStyle = '#1b4332';
+        c.beginPath();
+        c.arc(tx, medY, halfCol * 0.78, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#fde68a';
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = '#fde047';
+        c.font = '900 11px sans-serif';
+        c.textAlign = 'center';
+        c.fillText('★', tx, medY + 4);
+
+        c.restore();
       }
 
       function rebuildVignetteCache() {
@@ -1863,11 +2275,14 @@
 
       function updateGlassGeometry() {
         const availH = counterY - tapBarY;
-        const gH = clamp(availH * 0.64, 138, 278);
-        const gW = clamp(Math.min(W * 0.44, gH * 0.62), 114, 174);
+        const gH = clamp(availH * 0.50, 142, 265);
+        const gW = clamp(Math.min(W * 0.40, gH * 0.62), 110, 162);
+        const cx = W * 0.48; // balanced slightly left so gleaming brass tower sits proudly on the right
         const botY = counterY - 12;
         const topY = botY - gH;
-        geom = { cx: W * 0.5, topY, botY, w: gW, h: gH };
+        const towerX = Math.min(W - 34, cx + gW * 0.5 + clamp(W * 0.145, 44, 64));
+        const nozzleY = Math.max(tapBarY + 52, topY - clamp(availH * 0.14, 52, 84));
+        geom = { cx, topY, botY, w: gW, h: gH, towerX, nozzleY };
         if (glass) rebuildGlassCache(glass.drink);
       }
 
@@ -1939,15 +2354,15 @@
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-        // Give clean room on the bar front panel for Pour Button (+ Drunk Meter in hardcore mode)
         const baseReserve = gameMode === 'hardcore' ? 168 : 102;
         const bottomReserve = Math.max(baseReserve, safeBottomPx + baseReserve - 8);
         counterY = H - bottomReserve;
-        tapBarY = Math.max(120, safeTopPx + 114);
+        tapBarY = Math.max(114, safeTopPx + 110);
 
+        // Compute glass & tower geometry FIRST so bgCache aligns bartender, drip tray & brass tower perfectly!
+        updateGlassGeometry();
         rebuildBgCache();
         rebuildVignetteCache();
-        updateGlassGeometry();
         render();
       }
 
@@ -2825,57 +3240,100 @@
       // --- Rendering ---
       function drawTapAndStream() {
         const tx = geom.cx;
-        const ty = tapBarY;
+        const ny = geom.nozzleY;
 
+        // Pouring liquid stream + splash bubbles at surface
         if (glass.pouring) {
           const fillTopY = geom.botY - clamp(glass.liquid + glass.foam * 0.65, 0, 1) * (geom.h - 10);
-          const streamW = 7.2 + Math.sin(time * 40) * 1.1;
+          const streamW = 8.4 + Math.sin(time * 42) * 1.2;
+          const streamTop = ny + 18;
+          const streamH = Math.max(0, fillTopY - streamTop + 6);
+
           ctx.fillStyle = glass.drink.streamCol;
           ctx.beginPath();
-          ctx.roundRect(tx - streamW * 0.5, ty + 24, streamW, Math.max(0, fillTopY - (ty + 20)), 4);
+          ctx.roundRect(tx - streamW * 0.5, streamTop, streamW, streamH, 4);
           ctx.fill();
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-          ctx.fillRect(tx - streamW * 0.25, ty + 24, streamW * 0.25, Math.max(0, fillTopY - (ty + 20)));
+
+          // Glossy highlight stripe on stream
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+          ctx.fillRect(tx - streamW * 0.28, streamTop, streamW * 0.26, streamH);
+
+          // Frothy splash crown where stream hits the beer
+          ctx.fillStyle = glass.drink.foamTop;
+          const spR = 7 + Math.sin(time * 32) * 2;
+          ctx.beginPath();
+          ctx.ellipse(tx, fillTopY + 1, spR * 1.6, spR * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
 
+        // Brass Faucet Head + Classic Wooden/Brass Tap Lever attached to the gooseneck arm
         ctx.save();
-        ctx.translate(tx, ty);
+        ctx.translate(tx, ny);
 
-        ctx.fillStyle = '#8a621a';
-        ctx.fillRect(-10, -44, 20, 46);
-        ctx.fillStyle = '#d4a23c';
-        ctx.fillRect(-7, -44, 14, 46);
-        ctx.fillStyle = '#fde68a';
-        ctx.fillRect(-4, -44, 4, 46);
-
-        ctx.fillStyle = '#d4a23c';
+        // Brass coupling collar connecting to the gooseneck arm
+        ctx.fillStyle = '#9c6f1c';
         ctx.beginPath();
-        ctx.roundRect(-13, -4, 26, 18, 6);
+        ctx.roundRect(-14, -14, 28, 22, 7);
         ctx.fill();
-
-        ctx.fillStyle = '#8a621a';
+        ctx.fillStyle = '#e5b84b';
         ctx.beginPath();
-        ctx.roundRect(-6, 12, 12, 16, [0, 0, 4, 4]);
+        ctx.roundRect(-12, -12, 24, 18, 6);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-8, -10, 6, 14);
+
+        // Downward tapered pouring spout nozzle
+        ctx.fillStyle = '#785212';
+        ctx.beginPath();
+        ctx.moveTo(-7, 6);
+        ctx.lineTo(7, 6);
+        ctx.lineTo(5.5, 22);
+        ctx.lineTo(-5.5, 22);
+        ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#fde68a';
-        ctx.fillRect(-3, 12, 3, 14);
+        ctx.fillRect(-3.5, 7, 3, 14);
 
+        // Tall Classic Bar Tap Lever Handle (tilts smoothly when pouring!)
         ctx.save();
-        ctx.translate(0, -4);
-        ctx.rotate(glass.tapAngle * 0.52);
-        ctx.fillStyle = '#1b4332';
+        ctx.translate(0, -12);
+        ctx.rotate(-0.12 - glass.tapAngle * 0.55);
+
+        // Brass ferrule base of lever
+        ctx.fillStyle = '#d4a23c';
         ctx.beginPath();
-        ctx.roundRect(-5, -34, 10, 32, 5);
+        ctx.roundRect(-4.5, -14, 9, 15, 3);
         ctx.fill();
+
+        // Sculpted dark-wood & brass pub tap handle
+        ctx.fillStyle = '#29150b';
+        ctx.beginPath();
+        ctx.moveTo(-5, -12);
+        ctx.lineTo(-8.5, -48);
+        ctx.quadraticCurveTo(0, -56, 8.5, -48);
+        ctx.lineTo(5, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d4a23c';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Drink-colored glowing badge oval on the tap handle!
         ctx.fillStyle = glass.drink.liqTop;
         ctx.beginPath();
-        ctx.arc(0, -24, 5.5, 0, Math.PI * 2);
+        ctx.ellipse(0, -34, 6.2, 9.5, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-        ctx.restore();
 
+        // Tiny glossy dot on badge
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-2, -37, 1.8, 3, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
         ctx.restore();
       }
 
