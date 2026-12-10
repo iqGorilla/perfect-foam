@@ -21,8 +21,8 @@
     const LEADERBOARD_URL = "https://perfect-foam-default-rtdb.europe-west1.firebasedatabase.app/";
 
     // 2) ПРЯМАЯ ССЫЛКА НА ИГРУ В TELEGRAM (для кнопки «Позвать друга»):
-    // Например: "https://t.me/perfect_foam_77_bot/Play"
-    const APP_LINK = "";
+    // Например: "https://t.me/perfect_foam_77_bot/play"
+    const APP_LINK = "https://t.me/perfect_foam_77_bot/Play";
     // =========================================================================
   </script>
 
@@ -1004,14 +1004,28 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
       }
 
+      function normalizeShareUrl(raw) {
+        let u = (raw || '').trim();
+        if (!u) {
+          // Strip both #tgWebAppData=... and ?... so we never send a giant 2-screen link!
+          return window.location.href.split('#')[0].split('?')[0];
+        }
+        if (u.startsWith('@')) {
+          u = 'https://t.me/' + u.slice(1);
+        } else if (!u.toLowerCase().startsWith('http://') && !u.toLowerCase().startsWith('https://')) {
+          u = 'https://' + u;
+        }
+        return u.split('#')[0];
+      }
+
       function inviteFriend(includeScore = false) {
         haptic('light');
-        const shareUrl = (APP_LINK || '').trim() || window.location.href.split('?')[0];
+        const shareUrl = normalizeShareUrl(APP_LINK);
         const modeLabel = gameMode === 'hardcore' ? '«В стельку» 🥴' : '«Классика» 🍺';
         const myRec = includeScore ? Math.max(score, bestByMode[gameMode]) : bestByMode[gameMode];
         const shareText = (includeScore && myRec > 0)
-          ? `Я налил ${myRec} бокалов подряд в режиме ${modeLabel} в «Идеальной пенке»! Сможешь перебить? 🍺`
-          : `Погнали в бар в «Идеальной пенке»! Попробуй налить и не перелить, особенно в режиме «В стельку» 🍺🥴`;
+          ? `Мой рекорд в «Идеальной пенке» (${modeLabel}): ${myRec} бокалов подряд! Сможешь перебить? 🍺`
+          : `Погнали в «Идеальную пенку»! Налей идеально и не перелей — особенно в режиме «В стельку» 🍺🥴`;
 
         const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
