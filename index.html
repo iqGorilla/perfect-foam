@@ -528,61 +528,70 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #ffd059, #d97706);
+      height: 58px;
+      padding: 0 20px;
+      border: 2px solid #ffe49e;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffd466 0%, #d97706 100%);
       color: #1c1004;
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.48);
       transition: transform 0.1s ease;
     }
     .btn-primary:active {
       transform: scale(0.97);
     }
 
-    .btn-share {
-      width: 100%;
-      margin-top: 9px;
-      padding: 11px 16px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(74, 222, 128, 0.7);
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      box-shadow: 0 5px 16px rgba(21, 128, 61, 0.35);
-      transition: transform 0.1s ease;
-    }
-    .btn-share:active {
-      transform: scale(0.97);
+    .modal-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
     }
 
-    .btn-secondary {
-      width: 100%;
-      margin-top: 9px;
-      padding: 10px 14px;
-      border-radius: 13px;
+    .btn-sub {
+      padding: 10px 8px;
+      border-radius: 12px;
       border: 1px solid var(--chip-border);
       background: var(--chip-bg);
       color: var(--card-text);
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 5px;
+      transition: transform 0.1s ease, background 0.12s ease;
     }
-    .btn-secondary:active {
-      transform: scale(0.97);
+    .btn-sub:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-link {
+      width: 100%;
+      margin-top: 10px;
+      padding: 6px;
+      border: none;
+      background: transparent;
+      color: var(--card-sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-link:active {
+      opacity: 0.7;
     }
 
     .toast {
@@ -839,7 +848,7 @@
       <div class="card">
         <div class="card-emoji">🍺🫧</div>
         <h1>Идеальная пенка</h1>
-        <p id="welcomeText">Зажми кнопку и отпусти вовремя, чтобы пенка встала ровно в зелёную зону, но не пошла через край.</p>
+        <p id="welcomeText">Попади пеной в зелёную зону (+1). В самый центр — ювелирно (+2)!</p>
 
         <div class="mode-row">
           <button class="mode-btn active" id="modeClassicBtn">
@@ -852,20 +861,12 @@
           </button>
         </div>
 
-        <div class="drinks-preview">
-          <span class="drink-chip">🍺 Лагер</span>
-          <span class="drink-chip">🍻 0.0% Б/А</span>
-          <span class="drink-chip">🖤 Стаут</span>
-          <span class="drink-chip">🌾 Вайцен</span>
-          <span class="drink-chip">🍊 IPA</span>
-          <span class="drink-chip">🍒 Крик</span>
-          <span class="drink-chip">🍋 Радлер 0.0%</span>
-          <span class="drink-chip">🥖 Квас 0.0%</span>
-        </div>
+        <button class="btn-primary" id="startBtn">▶ ИГРАТЬ</button>
 
-        <button class="btn-primary" id="startBtn">Встать за бар</button>
-        <button class="btn-share" id="inviteStartBtn">🍻 Позвать друга выпить</button>
-        <button class="btn-secondary" id="lbStartBtn">🏆 Таблица лидеров</button>
+        <div class="modal-sub-row">
+          <button class="btn-sub" id="lbStartBtn">🏆 Лидеры</button>
+          <button class="btn-sub" id="inviteStartBtn">🍻 Другу</button>
+        </div>
       </div>
     </div>
 
@@ -878,21 +879,25 @@
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">Бокалов подряд</div>
+            <div class="stat-label">Счёт</div>
             <div class="stat-val" id="finalScore">0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Твой рекорд</div>
+            <div class="stat-label">Рекорд</div>
             <div class="stat-val" id="finalBest">0</div>
           </div>
         </div>
 
         <div class="rank-banner" id="overRankBanner"></div>
 
-        <button class="btn-primary" id="restartBtn">Налить ещё раз</button>
-        <button class="btn-share" id="inviteOverBtn">🍻 Позвать друга побить рекорд</button>
-        <button class="btn-secondary" id="lbOverBtn">🏆 Таблица лидеров</button>
-        <button class="btn-secondary" id="backMenuBtn">Сменить режим</button>
+        <button class="btn-primary" id="restartBtn">▶ ИГРАТЬ</button>
+
+        <div class="modal-sub-row">
+          <button class="btn-sub" id="lbOverBtn">🏆 Лидеры</button>
+          <button class="btn-sub" id="inviteOverBtn">🍻 Другу</button>
+        </div>
+
+        <button class="btn-link" id="backMenuBtn">Сменить режим</button>
       </div>
     </div>
 
@@ -1557,8 +1562,8 @@
           c.fill();
         }
 
-        // 3. Festive Bunting Garland of Beer Region & Country Flags (Bavaria, Ireland, Germany, Belgium, Czechia)
-        const flagStyles = ['bavaria', 'ireland', 'germany', 'belgium', 'czech'];
+        // 3. Festive Bunting Garland of Beer Region & Country Flags (Bavaria, Ireland, Russia, Germany, Belgium, Czechia)
+        const flagStyles = ['bavaria', 'ireland', 'russia', 'germany', 'belgium', 'czech', 'ireland', 'russia', 'germany'];
         const ropeY0 = topUI + 16;
         const ropeSag = 30;
         c.strokeStyle = 'rgba(235, 200, 145, 0.58)';
@@ -1605,6 +1610,10 @@
             c.fillStyle = '#16a34a'; c.fillRect(-fw * 0.5, 0, fw / 3, fh);
             c.fillStyle = '#ffffff'; c.fillRect(-fw * 0.5 + fw / 3, 0, fw / 3, fh);
             c.fillStyle = '#f97316'; c.fillRect(-fw * 0.5 + (2 * fw) / 3, 0, fw / 3 + 1, fh);
+          } else if (style === 'russia') {
+            c.fillStyle = '#ffffff'; c.fillRect(-fw * 0.5, 0, fw, fh * 0.34);
+            c.fillStyle = '#1d4ed8'; c.fillRect(-fw * 0.5, fh * 0.34, fw, fh * 0.33);
+            c.fillStyle = '#dc2626'; c.fillRect(-fw * 0.5, fh * 0.67, fw, fh * 0.35);
           } else if (style === 'germany') {
             c.fillStyle = '#18181b'; c.fillRect(-fw * 0.5, 0, fw, fh * 0.34);
             c.fillStyle = '#dc2626'; c.fillRect(-fw * 0.5, fh * 0.34, fw, fh * 0.33);
@@ -1635,184 +1644,7 @@
           c.restore();
         }
 
-        // 4. Vintage Framed Oktoberfest / Pin-Up Barmaid Poster (Upper-Left Wall — tasteful retro art!)
-        const posterY = topUI + 58;
-        const lpW = clamp(W * 0.255, 84, 112);
-        const lpH = lpW * 1.28;
-        const lpX = clamp(W * 0.04, 12, 24);
-
-        c.save();
-        // Drop shadow
-        c.fillStyle = 'rgba(0, 0, 0, 0.42)';
-        c.beginPath();
-        c.roundRect(lpX - 2, posterY, lpW + 10, lpH + 10, 7);
-        c.fill();
-        // Ornate mahogany + brass frame
-        c.fillStyle = '#331c0e';
-        c.beginPath();
-        c.roundRect(lpX - 5, posterY - 5, lpW + 10, lpH + 10, 6);
-        c.fill();
-        c.strokeStyle = '#c89b44';
-        c.lineWidth = 2;
-        c.stroke();
-
-        // Clip inside poster artwork
-        c.beginPath();
-        c.rect(lpX, posterY, lpW, lpH);
-        c.clip();
-
-        // Retro warm cream & sunburst poster backdrop
-        const pBg = c.createLinearGradient(lpX, posterY, lpX, posterY + lpH);
-        pBg.addColorStop(0, '#f6dfb0');
-        pBg.addColorStop(1, '#e6b873');
-        c.fillStyle = pBg;
-        c.fillRect(lpX, posterY, lpW, lpH);
-
-        // Sunburst rays behind the waitress
-        const pcx = lpX + lpW * 0.5;
-        const pcy = posterY + lpH * 0.52;
-        c.fillStyle = 'rgba(220, 115, 35, 0.20)';
-        for (let r = 0; r < 10; r++) {
-          const a0 = (r / 10) * Math.PI * 2;
-          const a1 = a0 + Math.PI / 10;
-          c.beginPath();
-          c.moveTo(pcx, pcy);
-          c.arc(pcx, pcy, lpH * 0.9, a0, a1);
-          c.closePath();
-          c.fill();
-        }
-
-        // Stylized Vintage Bavarian Pin-Up Waitress holding a foamy beer mug
-        const ps = lpW / 96;
-        c.save();
-        c.translate(pcx - 4 * ps, posterY + lpH * 0.86);
-        c.scale(ps, ps);
-
-        // Wavy golden hair back + side braids with red ribbons
-        c.fillStyle = '#d98a1e';
-        c.beginPath();
-        c.ellipse(0, -48, 22, 23, 0, 0, Math.PI * 2);
-        c.fill();
-        // Braids hanging down
-        c.fillStyle = '#e8a331';
-        c.beginPath();
-        c.ellipse(-19, -30, 5.5, 13, 0.2, 0, Math.PI * 2);
-        c.ellipse(18, -31, 5.5, 12, -0.2, 0, Math.PI * 2);
-        c.fill();
-        // Red hair ribbons
-        c.fillStyle = '#dc2626';
-        c.beginPath();
-        c.arc(-20, -21, 3.2, 0, Math.PI * 2);
-        c.arc(19, -22, 3.2, 0, Math.PI * 2);
-        c.fill();
-
-        // White puffed dirndl blouse sleeves & shoulders
-        c.fillStyle = '#fff9f0';
-        c.beginPath();
-        c.ellipse(-18, -14, 12, 10, -0.25, 0, Math.PI * 2);
-        c.ellipse(18, -14, 12, 10, 0.25, 0, Math.PI * 2);
-        c.ellipse(0, -18, 17, 10, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // Crimson dirndl corset bodice + gold lacing
-        c.fillStyle = '#b91c1c';
-        c.beginPath();
-        c.moveTo(-16, -15);
-        c.quadraticCurveTo(0, -6, 16, -15);
-        c.lineTo(13, 14);
-        c.lineTo(-13, 14);
-        c.closePath();
-        c.fill();
-        c.strokeStyle = '#facc15';
-        c.lineWidth = 1.5;
-        c.beginPath();
-        c.moveTo(-6, -9); c.lineTo(6, -3);
-        c.moveTo(6, -9);  c.lineTo(-6, -3);
-        c.moveTo(-5, -1); c.lineTo(5, 5);
-        c.moveTo(5, -1);  c.lineTo(-5, 5);
-        c.stroke();
-
-        // Neck & charming smiling face
-        c.fillStyle = '#f8c8a2';
-        c.fillRect(-5, -34, 10, 12);
-        c.beginPath();
-        c.ellipse(0, -45, 14.5, 16.5, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // Golden bangs & hair wave
-        c.fillStyle = '#f0b13b';
-        c.beginPath();
-        c.arc(0, -50, 15.5, Math.PI * 1.02, Math.PI * 1.98);
-        c.quadraticCurveTo(8, -46, -2, -52);
-        c.quadraticCurveTo(-10, -45, -15, -48);
-        c.fill();
-
-        // Rosy cheeks
-        c.fillStyle = 'rgba(239, 68, 68, 0.28)';
-        c.beginPath();
-        c.arc(-7.5, -41, 3.2, 0, Math.PI * 2);
-        c.arc(7.5, -41, 3.2, 0, Math.PI * 2);
-        c.fill();
-
-        // Left eye open + right eye cheeky wink!
-        c.fillStyle = '#1e1b18';
-        c.beginPath();
-        c.arc(-5.5, -46, 2.0, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = '#1e1b18';
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.arc(5.5, -45.5, 3, Math.PI * 1.15, Math.PI * 1.85);
-        c.stroke();
-
-        // Bright red retro smile
-        c.fillStyle = '#dc2626';
-        c.beginPath();
-        c.arc(0, -37.5, 4.5, 0.1, Math.PI - 0.1);
-        c.closePath();
-        c.fill();
-
-        // Raised foamy golden mug in her hand!
-        c.save();
-        c.translate(23, -24);
-        c.rotate(0.14);
-        c.fillStyle = '#f59e0b';
-        c.beginPath();
-        c.roundRect(-8, -11, 16, 20, 3);
-        c.fill();
-        c.strokeStyle = 'rgba(255,255,255,0.65)';
-        c.lineWidth = 1.5;
-        c.stroke();
-        // Foam top
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(-4, -12, 5.2, 0, Math.PI * 2);
-        c.arc(3, -13, 5.8, 0, Math.PI * 2);
-        c.arc(0, -10, 4.5, 0, Math.PI * 2);
-        c.fill();
-        c.restore();
-
-        c.restore(); // end waitress transform
-
-        // Retro top & bottom poster banners
-        c.fillStyle = '#7f1d1d';
-        c.fillRect(lpX, posterY, lpW, 15);
-        c.fillStyle = '#fef3c7';
-        c.font = '900 9px sans-serif';
-        c.textAlign = 'center';
-        c.fillText('★ PROST! ★', pcx, posterY + 10.5);
-
-        c.fillStyle = '#29150b';
-        c.fillRect(lpX, posterY + lpH - 14, lpW, 14);
-        c.fillStyle = '#fde68a';
-        c.font = '800 8px sans-serif';
-        c.fillText('FRESH BREW', pcx, posterY + lpH - 4.5);
-
-        // Inner vintage border line
-        c.strokeStyle = '#5c2d16';
-        c.lineWidth = 1.5;
-        c.strokeRect(lpX + 2, posterY + 2, lpW - 4, lpH - 4);
-        c.restore();
+        // (Left wall kept clean so the Oktoberfest bonus waitress pops out cleanly!)
 
         // 5. Glowing Neon "PUB • BAR" Sign + Classic Dartboard (Upper-Right Wall)
         const rnW = clamp(W * 0.27, 88, 114);
@@ -1951,164 +1783,6 @@
         c.moveTo(barX - 31, barY - 20); c.lineTo(barX + 31, barY - 20);
         c.moveTo(barX - 31, barY + 18); c.lineTo(barX + 31, barY + 18);
         c.stroke();
-        c.restore();
-
-        // 7. Big, Proper, Charismatic Bartender Behind the Left Side of the Bar!
-        const availH = counterY - topUI;
-        const bScale = clamp(Math.min(W / 248, availH / 295), 1.12, 1.58);
-        const bmX = clamp(W * 0.175, 58, geom.cx - geom.w * 0.5 - 16);
-        const bmY = counterY - 2;
-
-        c.save();
-        c.translate(bmX, bmY);
-        c.scale(bScale, bScale);
-
-        // Subtle warm rim shadow behind bartender so he pops from shelves
-        const bmGlow = c.createRadialGradient(0, -68, 12, 0, -68, 66);
-        bmGlow.addColorStop(0, 'rgba(12, 8, 5, 0.45)');
-        bmGlow.addColorStop(1, 'rgba(12, 8, 5, 0)');
-        c.fillStyle = bmGlow;
-        c.beginPath();
-        c.arc(0, -68, 66, 0, Math.PI * 2);
-        c.fill();
-
-        // Broad adult torso (crisp white shirt with rolled-up sleeves)
-        c.fillStyle = '#ece5d8';
-        c.beginPath();
-        c.roundRect(-36, -68, 72, 70, [22, 22, 4, 4]);
-        c.fill();
-        // Shirt collar V-neck
-        c.fillStyle = '#d6ccbc';
-        c.beginPath();
-        c.moveTo(-12, -68); c.lineTo(0, -54); c.lineTo(12, -68); c.closePath();
-        c.fill();
-
-        // Sturdy dark-brown leather bartender apron & brass rivets
-        c.fillStyle = '#5c3116';
-        c.beginPath();
-        c.roundRect(-25, -54, 50, 56, [7, 7, 2, 2]);
-        c.fill();
-        c.strokeStyle = '#381d0c';
-        c.lineWidth = 5;
-        c.beginPath();
-        c.moveTo(-17, -66); c.lineTo(-17, -48);
-        c.moveTo(17, -66);  c.lineTo(17, -48);
-        c.stroke();
-        // Brass apron rivets
-        c.fillStyle = '#eab308';
-        c.beginPath();
-        c.arc(-17, -49, 2.2, 0, Math.PI * 2);
-        c.arc(17, -49, 2.2, 0, Math.PI * 2);
-        c.fill();
-
-        // Crimson bow-tie
-        c.fillStyle = '#dc2626';
-        c.beginPath();
-        c.moveTo(-10, -66); c.lineTo(0, -61); c.lineTo(-10, -56);
-        c.moveTo(10, -66);  c.lineTo(0, -61); c.lineTo(10, -56);
-        c.closePath();
-        c.fill();
-        c.fillStyle = '#991b1b';
-        c.beginPath(); c.arc(0, -61, 2.8, 0, Math.PI * 2); c.fill();
-
-        // Strong neck & expressive head
-        c.fillStyle = '#eab088';
-        c.fillRect(-9, -80, 18, 16);
-        c.fillStyle = '#f2be98';
-        c.beginPath();
-        c.ellipse(0, -95, 20.5, 22.5, 0, 0, Math.PI * 2);
-        c.fill();
-        // Ears
-        c.beginPath();
-        c.arc(-19.5, -94, 5.2, 0, Math.PI * 2);
-        c.arc(19.5, -94, 5.2, 0, Math.PI * 2);
-        c.fill();
-
-        // Styled neat brown hair
-        c.fillStyle = '#472512';
-        c.beginPath();
-        c.arc(0, -102, 21.5, Math.PI * 0.96, Math.PI * 2.04);
-        c.quadraticCurveTo(14, -120, -4, -118);
-        c.quadraticCurveTo(-22, -116, -21, -99);
-        c.fill();
-
-        // Warm rosy cheeks
-        c.fillStyle = 'rgba(225, 85, 70, 0.25)';
-        c.beginPath();
-        c.arc(-11, -90, 4.8, 0, Math.PI * 2);
-        c.arc(11, -90, 4.8, 0, Math.PI * 2);
-        c.fill();
-
-        // Expressive eyebrows & cheerful eyes
-        c.strokeStyle = '#3b1e0d';
-        c.lineWidth = 2.4;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(-11, -104); c.quadraticCurveTo(-7, -106.5, -3, -104);
-        c.moveTo(3, -104);   c.quadraticCurveTo(7, -106.5, 11, -104);
-        c.stroke();
-
-        c.fillStyle = '#1a110b';
-        c.beginPath();
-        c.arc(-7, -97.5, 2.7, 0, Math.PI * 2);
-        c.arc(7, -97.5, 2.7, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(-6.1, -98.4, 0.9, 0, Math.PI * 2);
-        c.arc(7.9, -98.4, 0.9, 0, Math.PI * 2);
-        c.fill();
-
-        // Beard trim + classic handlebar mustache + bright toothy grin
-        c.fillStyle = '#472512';
-        c.beginPath();
-        c.arc(0, -84, 16.5, 0.18, Math.PI - 0.18);
-        c.quadraticCurveTo(-8, -76, 0, -76);
-        c.quadraticCurveTo(8, -76, 16, -84);
-        c.fill();
-        // Big happy smile
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(0, -86.5, 7.5, 0.05, Math.PI - 0.05);
-        c.closePath();
-        c.fill();
-        // Handlebar mustache
-        c.fillStyle = '#3d1f0e';
-        c.beginPath();
-        c.moveTo(0, -88.5);
-        c.quadraticCurveTo(-9, -93.5, -16, -86);
-        c.quadraticCurveTo(-8, -83, 0, -86);
-        c.quadraticCurveTo(8, -83, 16, -86);
-        c.quadraticCurveTo(9, -93.5, 0, -88.5);
-        c.fill();
-
-        // Left hand resting on bar with crisp white bar towel
-        c.fillStyle = '#f2be98';
-        c.beginPath();
-        c.arc(-28, -10, 8.5, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = '#f8fafc';
-        c.beginPath();
-        c.roundRect(-36, -28, 16, 25, 4);
-        c.fill();
-        c.strokeStyle = '#cbd5e1';
-        c.lineWidth = 1;
-        c.stroke();
-
-        // Right arm raised in a cheerful "Thumbs Up / Cheers!" gesture!
-        c.fillStyle = '#ece5d8';
-        c.beginPath();
-        c.roundRect(24, -52, 16, 24, 7);
-        c.fill();
-        c.fillStyle = '#f2be98';
-        c.beginPath();
-        c.roundRect(26, -42, 14, 18, 6);
-        c.fill();
-        // Thumb up!
-        c.beginPath();
-        c.roundRect(30, -54, 6, 15, 3);
-        c.fill();
-
         c.restore();
 
         // Subtle dark focus pocket directly behind central glass so white foam & green lines stay razor-sharp
@@ -2388,6 +2062,10 @@
       let glass = null;
       const particles = [];
       const floatTexts = [];
+
+      // Oktoberfest Bavarian girl bonus pop-in state (triggered on "ЮВЕЛИРНО! +2")
+      let girlTimer = 0;
+      const GIRL_DURATION = 1.65;
 
       // --- UI Refs ---
       const scoreEl = document.getElementById('scoreEl');
@@ -2764,20 +2442,24 @@
       }
 
       function onGlassSuccess(isBullseye) {
-        score += 1;
+        const pts = isBullseye ? 2 : 1;
+        score += pts;
         saveLocalBest(gameMode, score);
         updateHud();
 
         playClink(isBullseye);
         haptic(isBullseye ? 'heavy' : 'success');
-        spawnSparkles(geom.cx, geom.topY + 12, isBullseye ? '#fde047' : '#4ade80', isBullseye ? 20 : 13);
+        spawnSparkles(geom.cx, geom.topY + 12, isBullseye ? '#fde047' : '#4ade80', isBullseye ? 24 : 13);
         addFloatText(
           geom.cx,
           geom.topY - 12,
-          isBullseye ? 'ЮВЕЛИРНО! ✨' : 'ИДЕАЛЬНО! +1',
+          isBullseye ? 'ЮВЕЛИРНО! +2 ✨' : 'ИДЕАЛЬНО! +1',
           isBullseye ? '#fde047' : '#86efac',
-          isBullseye ? 22 : 20
+          isBullseye ? 23 : 20
         );
+        if (isBullseye) {
+          girlTimer = GIRL_DURATION;
+        }
 
         if (gameMode === 'hardcore') {
           roundPhase = 'drinking';
@@ -2843,6 +2525,7 @@
         drunkVis = 0;
         drinkLift = 0;
         shakeTime = 0;
+        girlTimer = 0;
         particles.length = 0;
         floatTexts.length = 0;
         activePointerId = null;
@@ -3056,6 +2739,7 @@
       function update(dt) {
         time += dt;
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+        if (girlTimer > 0) girlTimer = Math.max(0, girlTimer - dt);
 
         const targetDrunk = gameMode === 'hardcore' ? clamp(promille / 3.4, 0, 1) : 0;
         drunkVis += (targetDrunk - drunkVis) * Math.min(1, dt * 3.2);
@@ -3508,6 +3192,211 @@
         ctx.restore();
       }
 
+      // Oktoberfest Bavarian waitress peeking in from the left on "ЮВЕЛИРНО! +2"
+      function drawBavarianGirl() {
+        if (girlTimer <= 0) return;
+        const elapsed = GIRL_DURATION - girlTimer;
+        let slide = 1;
+        if (elapsed < 0.24) {
+          // Springy slide-in
+          const t = elapsed / 0.24;
+          slide = 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.08;
+        } else if (girlTimer < 0.28) {
+          // Smooth slide-out
+          const t = girlTimer / 0.28;
+          slide = t * t;
+        }
+
+        const scale = clamp(W / 350, 0.92, 1.28);
+        const baseX = -115 * scale + slide * (118 * scale);
+        const baseY = counterY - 8;
+        const bob = Math.sin(time * 8) * 3;
+
+        ctx.save();
+        ctx.translate(baseX, baseY + bob);
+        ctx.rotate(0.08 * slide);
+        ctx.scale(scale, scale);
+
+        // Soft warm spotlight behind her
+        const glow = ctx.createRadialGradient(55, -88, 12, 55, -88, 95);
+        glow.addColorStop(0, 'rgba(253, 224, 71, 0.32)');
+        glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(55, -88, 95, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Back golden hair + thick Oktoberfest braids with red ribbons
+        ctx.fillStyle = '#d98a1e';
+        ctx.beginPath();
+        ctx.ellipse(48, -112, 27, 29, 0.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Braids
+        ctx.fillStyle = '#eab338';
+        ctx.beginPath();
+        ctx.ellipse(26, -86, 7.5, 19, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(71, -88, 7.5, 18, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(24, -71, 4.5, 0, Math.PI * 2);
+        ctx.arc(73, -73, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White off-shoulder puffed Bavarian dirndl blouse
+        ctx.fillStyle = '#fff9f0';
+        ctx.beginPath();
+        ctx.ellipse(23, -64, 17, 14, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(74, -64, 17, 14, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(48, -70, 24, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Feminine decollete / bust highlight
+        ctx.fillStyle = '#f8c8a2';
+        ctx.beginPath();
+        ctx.ellipse(39, -62, 13, 12, 0.1, 0, Math.PI * 2);
+        ctx.ellipse(57, -62, 13, 12, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle contour shadow
+        ctx.strokeStyle = 'rgba(180, 100, 65, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(39, -62, 12, 0.1, Math.PI * 0.75);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(57, -62, 12, Math.PI * 0.25, Math.PI * 0.9);
+        ctx.stroke();
+
+        // Fitted crimson dirndl corset bodice + golden lacing
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.moveTo(24, -60);
+        ctx.quadraticCurveTo(37, -46, 48, -56);
+        ctx.quadraticCurveTo(59, -46, 72, -60);
+        ctx.lineTo(67, 4);
+        ctx.lineTo(29, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // White lace trim along bodice neckline
+        ctx.strokeStyle = '#fffbeb';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(24, -60);
+        ctx.quadraticCurveTo(37, -47, 48, -56);
+        ctx.quadraticCurveTo(59, -47, 72, -60);
+        ctx.stroke();
+
+        // Golden corset lacing
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(39, -46); ctx.lineTo(57, -37);
+        ctx.moveTo(57, -46); ctx.lineTo(39, -37);
+        ctx.moveTo(39, -33); ctx.lineTo(57, -24);
+        ctx.moveTo(57, -33); ctx.lineTo(39, -24);
+        ctx.moveTo(40, -20); ctx.lineTo(56, -11);
+        ctx.moveTo(56, -20); ctx.lineTo(40, -11);
+        ctx.stroke();
+
+        // Neck & joyful face
+        ctx.fillStyle = '#f8c8a2';
+        ctx.fillRect(42, -92, 12, 16);
+        ctx.beginPath();
+        ctx.ellipse(48, -108, 19, 21.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Golden bangs
+        ctx.fillStyle = '#f0b13b';
+        ctx.beginPath();
+        ctx.arc(48, -115, 20.5, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.quadraticCurveTo(58, -109, 45, -117);
+        ctx.quadraticCurveTo(35, -108, 28, -112);
+        ctx.fill();
+
+        // Rosy cheeks
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+        ctx.beginPath();
+        ctx.arc(38, -103, 4.4, 0, Math.PI * 2);
+        ctx.arc(58, -103, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Left eye open (sparkling) + right eye cheeky wink!
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath();
+        ctx.arc(41, -110, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(41.9, -111, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#1e1b18';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(55.5, -109.5, 4, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        // Bright red joyful smile
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(48, -99, 6.2, 0.08, Math.PI - 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(44, -99, 8, 2.2);
+
+        // Raised foamy beer mug in her right hand!
+        ctx.save();
+        ctx.translate(84, -76);
+        ctx.rotate(0.16);
+        // Handle
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(12, 0, 7, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+        // Mug glass
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(-12, -16, 24, 30, 4);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Generous white foam crown
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-6, -18, 7.2, 0, Math.PI * 2);
+        ctx.arc(4, -19, 8, 0, Math.PI * 2);
+        ctx.arc(0, -15, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Cheerful speech bubble above her!
+        ctx.save();
+        ctx.translate(58, -148);
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.roundRect(-42, -16, 84, 28, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#7c2d12';
+        ctx.font = '900 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PROST! +2', 0, 2);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
       function drawParticlesAndText() {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -3580,6 +3469,7 @@
           drawGlassCore(0, liftY, liftTilt, 1, false);
         }
 
+        drawBavarianGirl();
         drawParticlesAndText();
         ctx.restore();
 
