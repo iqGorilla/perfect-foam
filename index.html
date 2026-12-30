@@ -340,14 +340,14 @@
       transform: translateY(-6px) scale(1.06);
     }
 
-    /* Кнопка НАЛИТЬ — яркая и в классике, и в режиме «В стельку» */
+    /* Кнопка НАЛИТЬ — изначально ярко светится, чтобы было сразу понятно, что она активна */
     .pour-btn {
       width: 100%;
       max-width: 344px;
       height: 62px;
       border-radius: 20px;
-      border: 2px solid #ffe49e;
-      background: linear-gradient(180deg, #ffd059 0%, #e08209 100%);
+      border: 2px solid #fff0b8;
+      background: linear-gradient(180deg, #ffe074 0%, #f59e0b 100%);
       color: #1b0e02;
       font-size: 21px;
       font-weight: 900;
@@ -357,26 +357,27 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 185, 66, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.52);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 26px rgba(255, 208, 89, 0.68), inset 0 2px 0 rgba(255, 255, 255, 0.65);
       transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.14s ease;
       touch-action: none;
     }
     .pour-btn.pressing {
       transform: translateY(3px) scale(0.97);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 28px rgba(255, 208, 89, 0.75);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 34px rgba(255, 224, 116, 0.92);
     }
     .pour-btn.drunk-mode {
-      border-color: #ffd3a5;
-      background: linear-gradient(180deg, #ff9933 0%, #ea4c0e 100%);
+      border-color: #ffe0ba;
+      background: linear-gradient(180deg, #ffa940 0%, #f95716 100%);
       color: #fffdf8;
       text-shadow: 0 1px 3px rgba(90, 20, 0, 0.45);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.46), 0 0 22px rgba(255, 118, 36, 0.58), inset 0 2px 0 rgba(255, 230, 195, 0.48);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), 0 0 28px rgba(255, 130, 40, 0.78), inset 0 2px 0 rgba(255, 236, 204, 0.58);
     }
     .pour-btn.drunk-mode.pressing {
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), 0 0 32px rgba(255, 130, 40, 0.85);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), 0 0 36px rgba(255, 145, 55, 0.95);
     }
     .pour-btn.locked {
       opacity: 0.48;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       transform: scale(0.98);
     }
 
@@ -867,6 +868,7 @@
           <button class="btn-sub" id="lbStartBtn">🏆 Лидеры</button>
           <button class="btn-sub" id="inviteStartBtn">🍻 Другу</button>
         </div>
+        <div style="margin-top:10px;font-size:10px;opacity:0.42;letter-spacing:0.6px;">v5</div>
       </div>
     </div>
 
@@ -2228,10 +2230,10 @@
           ? 'Передышка 0.0% (-0.2‰)'
           : glass.drink.foamTag;
 
-        syncButtonVisual();
         roundPhase = 'slideIn';
         phaseTimer = 0.26;
         slideOffset = W * 0.82;
+        syncButtonVisual();
       }
 
       function syncButtonVisual() {
@@ -2781,6 +2783,7 @@
           if (phaseTimer <= 0) {
             slideOffset = 0;
             roundPhase = 'active';
+            syncButtonVisual();
           }
           return;
         }
